@@ -5442,8 +5442,16 @@
   async function validarAvisosEnviadosAcm() {
     const lista = acmLeerEnviados();
     if (!lista.length) { showToast('Aún no hay avisos enviados.'); return; }
-    const ok = await procesarAvisosPortalAcm(JSON.stringify({ libera_acm: 1, v: 3, avisos: lista.slice(0, 60) }));
-    if (ok) acmGuardarEnviados(acmLeerEnviados().filter(a => !lista.slice(0, 60).some(b => b.link === a.link)));
+    const enviados = lista.slice(0, 60);
+    const resultado = await procesarAvisosPortalAcm(JSON.stringify({ libera_acm: 1, v: 3, avisos: enviados }));
+    if (resultado) {
+      // Los que el servidor descartó (tamaño, dormitorios, duplicado, link
+      // inválido...) se quedan en la bandeja en vez de desaparecer: así, si
+      // el ACM no llegó al mínimo, no hay que volver a copiarlos del portal.
+      // Solo se quitan los que sí se agregaron al ACM de la ficha.
+      const linksDescartados = new Set((resultado.descartados || []).map(d => d && d.link).filter(Boolean));
+      acmGuardarEnviados(acmLeerEnviados().filter(a => linksDescartados.has(a.link) || !enviados.some(b => b.link === a.link)));
+    }
     renderAcmEnviados();
   }
   // Se actualiza sola cuando llega un aviso (desde la ventanita) o al volver a esta pestaña.
@@ -5452,24 +5460,24 @@
   async function procesarAvisosPortalAcm(texto) {
     let d = null;
     try { d = JSON.parse(String(texto || '').trim()); } catch (e) { d = null; }
-    if (!d || d.libera_acm !== 1 || !Array.isArray(d.avisos)) { showToast('Esos datos no vienen del botón «➕ Enviar al ACM».'); return false; }
-    if (!d.avisos.length) { showToast('No hay avisos para validar.'); return false; }
+    if (!d || d.libera_acm !== 1 || !Array.isArray(d.avisos)) { showToast('Esos datos no vienen del botón «➕ Enviar al ACM».'); return null; }
+    if (!d.avisos.length) { showToast('No hay avisos para validar.'); return null; }
     const inmueble = acmDatosInmueble();
-    if (!(parseNum(inmueble.metraje) > 0)) { showToast('Completa primero el metraje del inmueble.'); return false; }
-    if (!inmueble.direccion && !inmueble.link_ubicacion) { showToast('Escribe primero la dirección del inmueble.'); return false; }
+    if (!(parseNum(inmueble.metraje) > 0)) { showToast('Completa primero el metraje del inmueble.'); return null; }
+    if (!inmueble.direccion && !inmueble.link_ubicacion) { showToast('Escribe primero la dirección del inmueble.'); return null; }
     const btn = document.getElementById('btnValidarEnviadosAcm');
     const original = btn.textContent;
     btn.disabled = true; btn.textContent = 'Procesando ' + d.avisos.length + ' aviso(s)…';
     try {
       const resultado = await db.pegarPortalACM(JSON.stringify(d), inmueble);
-      if (resultado && resultado.error) { showToast(resultado.error); return false; }
+      if (resultado && resultado.error) { showToast(resultado.error); return null; }
       const n = acmIaAplicarRespuesta(resultado, 'portal');
       const nDesc = ((resultado && resultado.descartados) || []).length;
-      showToast(n + ' aviso(s) agregado(s) de ' + d.avisos.length + ' enviado(s)' + (nDesc ? ', ' + nDesc + ' descartado(s) (tamaño, dormitorios o distancia: mira el detalle).' : '.'));
-      return true;
+      showToast(n + ' aviso(s) agregado(s) de ' + d.avisos.length + ' enviado(s)' + (nDesc ? ', ' + nDesc + ' descartado(s) (se quedan en la bandeja, mira el detalle).' : '.'));
+      return resultado || {};
     } catch (e) {
       showToast('No se pudieron procesar los avisos: ' + (e && e.message ? e.message : e));
-      return false;
+      return null;
     } finally {
       btn.disabled = false; btn.textContent = original;
     }
