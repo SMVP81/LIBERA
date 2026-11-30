@@ -919,6 +919,10 @@
           <b>Link de ubicación</b>
           <input type="text" id="linkUbicacion" placeholder="https://maps.app.goo.gl/..." oninput="updateAll()" />
         </div>
+        <div class="linkbar" id="propietarioBar">
+          <b>Propietario</b>
+          <input type="text" id="propietarioNombre" placeholder="Nombre del propietario" oninput="updateAll()" />
+        </div>
 
         <div class="acm-box no-print" id="acmBox">
           <div class="photos-title" style="margin-top:0;">🛠 Herramienta: ACM (Análisis Comparativo de Mercado)</div>
@@ -6210,6 +6214,7 @@
     document.getElementById('depositoInmueble').value = record.deposito === 'Sí' || record.deposito === 'No' ? record.deposito : '';
     document.getElementById('direccion').value = record.direccion || '';
     document.getElementById('linkUbicacion').value = record.link_ubicacion || '';
+    document.getElementById('propietarioNombre').value = record.propietario_nombre || '';
     document.getElementById('precioVenta').value = !isEmpty(record.precio_venta) ? formatAmt(record.precio_venta) : '';
     document.getElementById('agenteQty').value = record.agente_qty != null ? formatQty(record.agente_qty) : '';
     document.getElementById('impuestoQty').value = record.impuesto_qty != null ? formatQty(record.impuesto_qty) : '';
@@ -6459,6 +6464,7 @@
       deposito: document.getElementById('depositoInmueble').value || null,
       direccion: document.getElementById('direccion').value,
       link_ubicacion: document.getElementById('linkUbicacion').value,
+      propietario_nombre: document.getElementById('propietarioNombre').value,
       compra_items: collectItems('tb-compra'),
       gastos_compra_items: collectItems('tb-gcompra'),
       gastos_post_items: collectItems('tb-gpost'),
