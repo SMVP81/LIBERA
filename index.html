@@ -154,6 +154,7 @@
   }
   .ficha-row .info { flex: 1; min-width: 0; }
   .ficha-row .addr { font-size: 12.5px; color: #0A2545; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ficha-row .owner { font-size: 11px; color: #5A6B80; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ficha-row .meta { font-size: 10.5px; color: #8a95a3; margin-top: 2px; }
   .ficha-row .utilidad { font-size: 12.5px; font-weight: bold; color: #146C43; white-space: nowrap; }
   .ficha-row .del-btn {
@@ -580,6 +581,22 @@
     .pipeline-col { min-width: 210px; max-width: 210px; }
     .pipeline-modal { max-width: 94vw; }
     .pipeline-modal .field-row { flex-direction: column; gap: 0; }
+
+    /* Fichas guardadas, en celular: la fila de una sola línea truncaba la
+       dirección a 4-5 letras ("DEP…", "Call…") porque todo —código, texto y
+       monto— competía por el mismo ancho angosto. Se arma como tarjeta: una
+       cabecera con código + monto + borrar, y abajo la dirección completa
+       (con salto de línea en vez de "…"), el propietario y el resto del
+       detalle, cada uno en su propia línea. */
+    .ficha-row { flex-wrap: wrap; row-gap: 6px; padding: 12px 14px; }
+    .ficha-row .drag-handle { order: 1; }
+    .ficha-row .id-badge { order: 2; }
+    .ficha-row .utilidad { order: 3; margin-left: auto; font-size: 13.5px; }
+    .ficha-row .del-btn { order: 4; }
+    .ficha-row .info { order: 5; flex-basis: 100%; }
+    .ficha-row .addr { white-space: normal; overflow: visible; text-overflow: clip; font-size: 14px; line-height: 1.32; }
+    .ficha-row .owner { white-space: normal; font-size: 12px; }
+    .ficha-row .meta { white-space: normal; line-height: 1.5; }
   }
 
   @page { size: 210mm 297mm; margin: 0; }
@@ -4772,6 +4789,7 @@
         '<div class="id-badge">' + escapeHtml(f.triang_id || '—') + '</div>' +
         '<div class="info">' +
           '<div class="addr">' + escapeHtml(f.direccion || f.tipo_inmueble || 'Sin dirección') + '</div>' +
+          (f.propietario_nombre ? '<div class="owner">👤 ' + escapeHtml(f.propietario_nombre) + '</div>' : '') +
           '<div class="meta">' +
             '<span class="cf-pill estado-pill ' + fichaEstadoClase(f.estado || 'Analizando') + '">' + escapeHtml(f.estado || 'Analizando') + '</span>' +
             escapeHtml(f.distrito || '') + (f.updated_at ? ' · actualizado ' + new Date(f.updated_at).toLocaleDateString('es-PE') : '') +
