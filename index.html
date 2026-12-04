@@ -382,6 +382,32 @@
      PDF impreso, es solo para sustentar el Precio de Venta. ===== */
   .acm-box { margin-top: 12px; background: #F7F8FA; border: 1px dashed #C7CFDA; border-radius: 8px; padding: 12px 14px; font-family: Arial, sans-serif; }
   .acm-box .acm-hint { font-size: 10.5px; color: #5A6B80; margin: 4px 0 8px; }
+  /* ===== Seguimiento de la ficha ===== */
+  .seg-box { margin-top: 12px; background: #fff; border: 1px solid #E3E7ED; border-radius: 8px; padding: 12px 14px; font-family: Arial, sans-serif; }
+  .seg-form { background: #F7F8FA; border-radius: 6px; padding: 10px; margin: 8px 0 10px; display: flex; flex-direction: column; gap: 6px; }
+  .seg-form-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .seg-form label { display: flex; flex-direction: column; font-size: 10.5px; color: #5A6B80; gap: 2px; }
+  .seg-form .seg-grow { flex: 1 1 220px; }
+  .seg-form input, .seg-form select, .seg-form textarea { font: 13px Arial, sans-serif; padding: 5px 7px; border: 1px solid #C7CFDA; border-radius: 5px; background: #fff; color: #1F2D3D; }
+  .seg-form textarea { resize: vertical; width: 100%; box-sizing: border-box; }
+  .seg-form .btn-small { align-self: flex-start; }
+  .seg-aviso { font-size: 11.5px; color: #7A5A12; background: #FFF8E1; border-radius: 5px; padding: 7px 9px; margin: 8px 0; }
+  .seg-item { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid #EEF1F5; font-size: 12.5px; color: #1F2D3D; }
+  .seg-item:last-child { border-bottom: none; }
+  .seg-fecha { flex: 0 0 72px; font-weight: bold; color: #146C43; font-size: 12px; }
+  .seg-cuerpo { flex: 1; min-width: 0; }
+  .seg-meta { font-size: 10.5px; color: #7A8796; margin-bottom: 2px; }
+  .seg-nota { white-space: pre-wrap; word-wrap: break-word; }
+  .seg-prox { margin-top: 4px; font-size: 11.5px; padding: 3px 7px; border-radius: 4px; display: inline-flex; align-items: center; gap: 6px; background: #EEF5F1; color: #146C43; }
+  .seg-prox.hoy { background: #FFF4D6; color: #7A5A12; }
+  .seg-prox.vencido { background: #FDECEC; color: #8a1212; font-weight: bold; }
+  .seg-prox.hecho { background: #F1F3F6; color: #97A2B0; text-decoration: line-through; }
+  .seg-prox input { margin: 0; }
+  .seg-borrar { background: none; border: none; color: #B4474A; cursor: pointer; font-size: 14px; padding: 0 4px; align-self: flex-start; }
+  .seg-vacio { font-size: 11.5px; color: #97A2B0; padding: 4px 0; }
+  .seg-oportunidad { margin-top: 10px; border-top: 1px dashed #C7CFDA; padding-top: 8px; }
+  .seg-oportunidad .seg-sub { font-size: 10.5px; letter-spacing: 1px; text-transform: uppercase; color: #5A6B80; margin-bottom: 4px; }
+  @media (max-width: 600px) { .seg-fecha { flex-basis: 58px; } .seg-form-row label { flex: 1 1 100%; } }
   .acm-table-wrap { overflow-x: auto; }
   table.acm-table { width: 100%; min-width: 480px; border-collapse: collapse; font-size: 11px; }
   table.acm-table th { text-align: left; font-size: 9.5px; letter-spacing: 0.5px; text-transform: uppercase; color: #7A5A12; padding: 4px 6px; border-bottom: 1px solid #E3D9B8; white-space: nowrap; }
@@ -925,12 +951,11 @@
         </div>
 
         <div class="acm-box no-print" id="acmBox">
-          <div class="photos-title" style="margin-top:0;">🛠 Herramienta: ACM (Análisis Comparativo de Mercado)</div>
-          <div class="acm-hint">Compara propiedades similares para sustentar el Precio de Venta de abajo. Esto no sale en el PDF impreso.</div>
+          <div class="photos-title" style="margin-top:0;">🏠 Características y tasación del inmueble</div>
+          <div class="acm-hint">Datos de referencia del inmueble. Esto no sale en el PDF impreso.</div>
 
           <div class="acm-subject-fields">
-            <div class="acm-subject-title">Características del inmueble a evaluar (opcional)</div>
-            <div class="acm-hint">Mientras más completes, más preciso es el área equivalente y mejor se filtran los comparables (dormitorios, tamaño y cocheras).</div>
+            <div class="acm-subject-title">Características del inmueble (opcional)</div>
             <div class="acm-subject-grid">
               <label title="Solo lo construido y techado (sin terrazas ni áreas libres). Es la que usa el ACM.">Área techada (m²)<input type="text" id="areaTechadaInmueble" placeholder="Ej. 118" oninput="updateAcm()" /></label>
               <label>Área ocupada (m²)<input type="text" id="areaOcupadaInmueble" placeholder="Igual al metraje si no hay área libre" oninput="updateAcm()" /></label>
@@ -975,6 +1000,10 @@
             </div>
           </div>
 
+          <!-- ACM retirado de la pantalla (dic 2026). Se deja oculto, no borrado,
+               porque ~45 funciones lo referencian y así los comparables ya
+               guardados en fichas antiguas no se pierden al volver a guardar. -->
+          <div id="acmHerramientaRetirada" style="display:none !important;" aria-hidden="true">
           <button class="btn-small acm-btn-principal" id="btnBuscarAcmCercanos" onclick="buscarCercanosAcm()" title="Avisos vigentes de Babilonia alrededor de la dirección del inmueble, ya verificados y con su distancia">📍 Buscar comparables cercanos (Babilonia · gratis)</button>
           <label class="acm-radio-label">Radio máximo:
             <select id="acmRadioMax" onchange="renderAcmIaTabla(); programarAutoguardadoFicha()">
@@ -1063,6 +1092,36 @@
             <button class="btn-small" id="btnCalcularValorComercial" onclick="calcularValorComercialIA()">📊 Calcular valor comercial</button>
             <div class="acm-ia-resultado" id="acmIaResultado"></div>
           </div>
+          </div><!-- /acmHerramientaRetirada -->
+        </div>
+
+        <div class="seg-box no-print" id="segBox">
+          <div class="photos-title" style="margin-top:0;">📋 Seguimiento</div>
+          <div class="seg-aviso" id="segAvisoNueva" style="display:none;">Escribe algún dato de la ficha (se guarda sola) para poder registrar su seguimiento.</div>
+          <div class="seg-form" id="segForm">
+            <div class="seg-form-row">
+              <label>Fecha<input type="date" id="segFecha" /></label>
+              <label>Tipo
+                <select id="segTipo">
+                  <option value="Llamada">📞 Llamada</option>
+                  <option value="WhatsApp">💬 WhatsApp</option>
+                  <option value="Visita">🏠 Visita</option>
+                  <option value="Reunión">🤝 Reunión</option>
+                  <option value="Banco">🏦 Banco</option>
+                  <option value="Legal / notaría">⚖️ Legal / notaría</option>
+                  <option value="Otro">📝 Otro</option>
+                </select>
+              </label>
+            </div>
+            <label class="seg-full">¿Qué pasó?<textarea id="segNota" rows="2" placeholder="Ej. Propietario acepta reunirse, pide la propuesta por escrito"></textarea></label>
+            <div class="seg-form-row">
+              <label class="seg-grow">Próximo paso (opcional)<input type="text" id="segProximo" placeholder="Ej. Enviar propuesta" /></label>
+              <label>Para el<input type="date" id="segProximoFecha" /></label>
+            </div>
+            <button class="btn-small acm-btn-principal" id="btnSegAgregar" onclick="agregarSeguimientoFicha()">+ Agregar seguimiento</button>
+          </div>
+          <div class="seg-lista" id="segLista"></div>
+          <div class="seg-oportunidad" id="segOportunidad" style="display:none;"></div>
         </div>
 
         <div class="photos-title hide-print" id="photosTitle">Fotos del inmueble</div>
@@ -1580,6 +1639,32 @@
         if (error) throw error;
         return data;
       },
+      // Seguimiento de la ficha (tabla ficha_seguimiento; autor_id lo pone la base con auth.uid()).
+      async listFichaSeguimiento(fichaId) {
+        const { data, error } = await sb.from('ficha_seguimiento').select('*').eq('ficha_id', fichaId)
+          .order('fecha', { ascending: false }).order('created_at', { ascending: false });
+        if (error) throw error;
+        return data;
+      },
+      async addFichaSeguimiento(record) {
+        const { data, error } = await sb.from('ficha_seguimiento').insert(record).select().single();
+        if (error) throw error;
+        return data;
+      },
+      async updateFichaSeguimiento(id, upd) {
+        const { data, error } = await sb.from('ficha_seguimiento').update(upd).eq('id', id).select().single();
+        if (error) throw error;
+        return data;
+      },
+      async deleteFichaSeguimiento(id) {
+        const { error } = await sb.from('ficha_seguimiento').delete().eq('id', id);
+        if (error) throw error;
+      },
+      async getOportunidadDeFicha(fichaId) {
+        const { data, error } = await sb.from('oportunidades').select('id, direccion').eq('ficha_id', fichaId).limit(1).maybeSingle();
+        if (error) throw error;
+        return data;
+      },
       async listPipelineStages() {
         const { data, error } = await sb.from('pipeline_stages').select('*').order('sort_order', { ascending: true });
         if (error) throw error;
@@ -1728,6 +1813,7 @@
     let memStore = [];
     let memOps = [];
     let memContactos = [];
+    let memSeguimiento = [];
     let memProfiles = [
       { id: 'demo-socio-1', email: 'ana@libera.pe', nombre: 'Ana Salazar', role: 'socio', status: 'activo', created_at: new Date(Date.now() - 90 * 86400000).toISOString() },
       { id: 'demo-equipo-1', email: 'carlos@libera.pe', nombre: 'Carlos Ruiz', role: 'equipo', status: 'activo', created_at: new Date(Date.now() - 60 * 86400000).toISOString() },
@@ -1935,6 +2021,28 @@
         const created = { ...record, id: 'demo-ct-' + Math.random().toString(36).slice(2), created_at: new Date().toISOString() };
         memContactos.push(created);
         return created;
+      },
+      async listFichaSeguimiento(fichaId) {
+        return memSeguimiento.filter(s => s.ficha_id === fichaId)
+          .sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '') || (b.created_at || '').localeCompare(a.created_at || ''));
+      },
+      async addFichaSeguimiento(record) {
+        const created = { completado: false, ...record, id: 'demo-seg-' + Math.random().toString(36).slice(2),
+          autor_id: currentUser ? currentUser.id : null, created_at: new Date().toISOString() };
+        memSeguimiento.push(created);
+        return created;
+      },
+      async updateFichaSeguimiento(id, upd) {
+        const s = memSeguimiento.find(x => x.id === id);
+        if (s) Object.assign(s, upd);
+        return s;
+      },
+      async deleteFichaSeguimiento(id) {
+        memSeguimiento = memSeguimiento.filter(x => x.id !== id);
+      },
+      async getOportunidadDeFicha(fichaId) {
+        const o = memOps.find(o => o.ficha_id === fichaId);
+        return o ? { id: o.id, direccion: o.direccion } : null;
       },
       async signIn(email, password) {
         const p = memProfiles.find(p => p.email.toLowerCase() === email.trim().toLowerCase());
@@ -4557,6 +4665,7 @@
     document.getElementById('triangId').value = await nextTriangId();
     updateAll();
     showFichaView();
+    cargarSeguimientoFicha();
   }
 
   async function openFicha(id) {
@@ -4580,6 +4689,7 @@
     currentFichaId = record.id;
     populateFicha(record);
     showFichaView();
+    cargarSeguimientoFicha();
   }
 
   // Dónde está usada una Ficha ahora mismo (Seguimiento y/o Control Financiero).
@@ -6512,6 +6622,7 @@
     try {
       const saved = await db.saveFicha(record);
       currentFichaId = saved.id;
+      if (esNueva) cargarSeguimientoFicha(); // ya tiene id: se habilita el seguimiento
       if (esNueva) {
         // Ficha nueva: se inserta en su posición numérica correcta según su
         // código, comparándola contra las demás fichas ya cargadas — no
@@ -7650,6 +7761,170 @@
     } catch (err) {
       console.error(err);
       showToast('No se pudo eliminar.');
+    }
+  }
+
+  // ===== Seguimiento de la ficha (reemplaza al cuadro del ACM) =====
+  // Bitácora por ficha en la tabla ficha_seguimiento. Solo pantalla (no-print).
+  // Si la ficha está vinculada a una oportunidad de "Seguimiento de Inmuebles",
+  // debajo se muestran también sus contactos, solo para leer.
+  let segItems = [];
+  let segOportunidad = null;
+  let segOportunidadContactos = [];
+  let segCargaToken = 0;
+
+  function segHoyISO() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function segFmtFecha(iso) {
+    if (!iso) return '';
+    const p = String(iso).slice(0, 10).split('-');
+    return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : iso;
+  }
+  const SEG_ICONOS = { 'Llamada': '📞', 'WhatsApp': '💬', 'Visita': '🏠', 'Reunión': '🤝', 'Banco': '🏦', 'Legal / notaría': '⚖️', 'Otro': '📝' };
+  function segPuedeEditar(s) {
+    return !!currentUser && (s.autor_id === currentUser.id || currentUser.role === 'socio');
+  }
+
+  function segLimpiarFormulario() {
+    document.getElementById('segFecha').value = segHoyISO();
+    document.getElementById('segTipo').value = 'Llamada';
+    document.getElementById('segNota').value = '';
+    document.getElementById('segProximo').value = '';
+    document.getElementById('segProximoFecha').value = '';
+  }
+
+  async function cargarSeguimientoFicha() {
+    const token = ++segCargaToken;
+    const fichaId = currentFichaId;
+    segItems = []; segOportunidad = null; segOportunidadContactos = [];
+    segLimpiarFormulario();
+    const sinId = !fichaId;
+    document.getElementById('segAvisoNueva').style.display = sinId ? '' : 'none';
+    document.getElementById('segForm').style.display = sinId ? 'none' : '';
+    if (sinId) { renderSeguimientoFicha(); return; }
+    document.getElementById('segLista').innerHTML = '<div class="seg-vacio">Cargando seguimiento…</div>';
+    try {
+      const [items, op] = await Promise.all([
+        db.listFichaSeguimiento(fichaId),
+        db.getOportunidadDeFicha(fichaId).catch(err => { console.error(err); return null; })
+      ]);
+      if (token !== segCargaToken) return; // se abrió otra ficha mientras cargaba
+      segItems = items || [];
+      segOportunidad = op;
+      if (op) {
+        try { segOportunidadContactos = await db.listOportunidadContactos(op.id) || []; } catch (err) { console.error(err); }
+        if (token !== segCargaToken) return;
+      }
+    } catch (err) {
+      console.error(err);
+      if (token !== segCargaToken) return;
+      document.getElementById('segLista').innerHTML = '<div class="seg-vacio">No se pudo cargar el seguimiento. Recarga la página.</div>';
+      return;
+    }
+    renderSeguimientoFicha();
+  }
+
+  function renderSeguimientoFicha() {
+    const hoy = segHoyISO();
+    const lista = document.getElementById('segLista');
+    if (!segItems.length) {
+      lista.innerHTML = currentFichaId ? '<div class="seg-vacio">Sin seguimiento registrado todavía.</div>' : '';
+    } else {
+      lista.innerHTML = segItems.map(s => {
+        let prox = '';
+        if (s.proximo_paso) {
+          let cls = '';
+          if (s.completado) cls = 'hecho';
+          else if (s.proximo_fecha && s.proximo_fecha < hoy) cls = 'vencido';
+          else if (s.proximo_fecha === hoy) cls = 'hoy';
+          const fechaTxt = s.proximo_fecha ? ' · ' + (cls === 'vencido' ? 'venció ' : cls === 'hoy' ? 'hoy ' : 'para el ') + segFmtFecha(s.proximo_fecha) : '';
+          const check = segPuedeEditar(s)
+            ? '<input type="checkbox" title="Marcar como hecho" ' + (s.completado ? 'checked ' : '') + 'onchange="toggleSeguimientoHecho(\'' + escapeAttr(s.id) + '\', this.checked)" />'
+            : '';
+          prox = '<div class="seg-prox ' + cls + '">' + check + '➜ ' + escapeHtml(s.proximo_paso) + escapeHtml(fechaTxt) + '</div>';
+        }
+        const borrar = segPuedeEditar(s)
+          ? '<button class="seg-borrar" title="Borrar" onclick="borrarSeguimientoFicha(\'' + escapeAttr(s.id) + '\')">🗑</button>'
+          : '';
+        return '<div class="seg-item">' +
+          '<div class="seg-fecha">' + escapeHtml(segFmtFecha(s.fecha)) + '</div>' +
+          '<div class="seg-cuerpo">' +
+            '<div class="seg-meta">' + (SEG_ICONOS[s.tipo] || '📝') + ' ' + escapeHtml(s.tipo || 'Otro') + (s.autor_nombre ? ' · ' + escapeHtml(s.autor_nombre) : '') + '</div>' +
+            '<div class="seg-nota">' + escapeHtml(s.nota) + '</div>' + prox +
+          '</div>' + borrar +
+        '</div>';
+      }).join('');
+    }
+    const opBox = document.getElementById('segOportunidad');
+    if (segOportunidad) {
+      opBox.style.display = '';
+      opBox.innerHTML = '<div class="seg-sub">Contactos de la oportunidad vinculada' +
+        (segOportunidad.direccion ? ' («' + escapeHtml(segOportunidad.direccion) + '»)' : '') + ' · solo lectura</div>' +
+        renderContactListHtml(segOportunidadContactos);
+    } else {
+      opBox.style.display = 'none';
+      opBox.innerHTML = '';
+    }
+  }
+
+  async function agregarSeguimientoFicha() {
+    if (!currentFichaId) { showToast('Primero escribe algún dato de la ficha para que se guarde.'); return; }
+    const nota = document.getElementById('segNota').value.trim();
+    if (!nota) { showToast('Cuéntame qué pasó antes de guardarlo.'); document.getElementById('segNota').focus(); return; }
+    const proximo = document.getElementById('segProximo').value.trim();
+    const record = {
+      ficha_id: currentFichaId,
+      fecha: document.getElementById('segFecha').value || segHoyISO(),
+      tipo: document.getElementById('segTipo').value,
+      nota,
+      proximo_paso: proximo || null,
+      proximo_fecha: proximo ? (document.getElementById('segProximoFecha').value || null) : null,
+      autor_nombre: currentUser ? (currentUser.nombre || currentUser.email) : null
+    };
+    const btn = document.getElementById('btnSegAgregar');
+    btn.disabled = true;
+    try {
+      const creado = await db.addFichaSeguimiento(record);
+      if (creado.ficha_id === currentFichaId) {
+        segItems.push(creado);
+        segItems.sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '') || (b.created_at || '').localeCompare(a.created_at || ''));
+        segLimpiarFormulario();
+        renderSeguimientoFicha();
+      }
+      showToast('Seguimiento registrado ✓');
+    } catch (err) {
+      console.error(err);
+      showToast('No se pudo guardar el seguimiento.');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function toggleSeguimientoHecho(id, hecho) {
+    const s = segItems.find(x => x.id === id);
+    if (!s) return;
+    try {
+      await db.updateFichaSeguimiento(id, { completado: hecho });
+      s.completado = hecho;
+    } catch (err) {
+      console.error(err);
+      showToast('No se pudo actualizar.');
+    }
+    renderSeguimientoFicha();
+  }
+
+  async function borrarSeguimientoFicha(id) {
+    if (!confirm('¿Borrar esta entrada del seguimiento? No se puede deshacer.')) return;
+    try {
+      await db.deleteFichaSeguimiento(id);
+      segItems = segItems.filter(x => x.id !== id);
+      renderSeguimientoFicha();
+      showToast('Entrada borrada.');
+    } catch (err) {
+      console.error(err);
+      showToast('No se pudo borrar.');
     }
   }
 
