@@ -364,6 +364,19 @@
   .address { margin-top: 8px; background: #F4EBD3; border-left: 5px solid #C9A227; border-radius: 6px; padding: 8px 18px; font-size: 11.5px; color: #0A2545; font-family: Arial, sans-serif; }
   .address b { color: #7A5A12; letter-spacing: 1px; font-size: 9.5px; text-transform: uppercase; display:block; margin-bottom:2px; }
   .address input, .linkbar input { border: none; background: transparent; width: 100%; font-size: 11.5px; font-family: Arial, sans-serif; color: #0A2545; padding: 0; }
+  .cf-usd-eq { font-size: 10px; color: #0b5132; margin-top: 2px; }
+  .cf-usd-banner { background: #E9F7EF; color: #0b5132; font-size: 11.5px; padding: 6px 10px !important; }
+  .cf-protegido-banner { background: #F3F0E6; color: #6b5a1f; font-size: 11.5px; padding: 6px 10px !important; }
+  .moneda-bar { margin-top: 6px; background: #FBF7EC; border-left: 5px solid #C9A84C; border-radius: 6px; padding: 6px 14px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: flex-end; font-family: Arial, sans-serif; font-size: 10.5px; color: #33465e; }
+  .moneda-bar label { display: flex; flex-direction: column; gap: 2px; font-size: 9px; letter-spacing: .6px; text-transform: uppercase; color: #8a7638; }
+  .moneda-bar select, .moneda-bar input[type=text] { font-size: 11.5px; padding: 3px 6px; border: 1px solid #D8CBA0; border-radius: 4px; background: #fff; color: #0A2545; }
+  .moneda-bar input[type=text] { width: 80px; }
+  .moneda-bar .moneda-check { flex-direction: row; align-items: center; gap: 6px; text-transform: none; letter-spacing: 0; font-size: 11px; color: #33465e; }
+  .moneda-hint { text-transform: none; letter-spacing: 0; font-size: 9.5px; color: #8a95a3; font-style: italic; }
+  .moneda-aviso { flex-basis: 100%; font-size: 11px; color: #8a1212; background: #FDECEC; border-radius: 4px; padding: 4px 8px; }
+  .ficha-moneda-nota { margin-top: 10px; font-family: Arial, sans-serif; font-size: 9px; color: #5A6B80; }
+  .cesion-tag { display: inline-block; font-size: 9.5px; font-weight: bold; color: #6b4e00; background: #F6E7B8; border-radius: 3px; padding: 0 5px; margin-left: 4px; }
+  .usd-tag { display: inline-block; font-size: 9.5px; font-weight: bold; color: #0b5132; background: #D7F0E1; border-radius: 3px; padding: 0 5px; margin-left: 4px; }
   .linkbar { margin-top: 6px; background: #F7F8FA; border-left: 5px solid #8DA0B8; border-radius: 6px; padding: 6px 18px; font-size: 10.5px; color: #33465e; font-family: Arial, sans-serif; }
   .linkbar b { color: #5A6B80; letter-spacing: 1px; font-size: 9px; text-transform: uppercase; display:block; margin-bottom:2px; }
 
@@ -937,6 +950,34 @@
           </div>
         </div>
 
+        <!-- Moneda y tipo de operación de la ficha (dic 2026). No salen en el
+             PDF como controles: la moneda se imprime en cada monto (S/ o US$)
+             y el tipo de cambio en la nota al pie (#fichaMonedaNota). -->
+        <div class="moneda-bar no-print" id="monedaBar">
+          <label>Moneda
+            <select id="fichaMoneda" onchange="onFichaMonedaChange()">
+              <option value="PEN">S/ Soles</option>
+              <option value="USD">US$ Dólares</option>
+            </select>
+          </label>
+          <label id="fichaTCWrap" style="display:none;">Tipo de cambio (S/ por US$)
+            <input type="text" id="fichaTipoCambio" placeholder="3.50" oninput="updateAll()" />
+            <span class="moneda-hint" id="fichaTCHint"></span>
+          </label>
+          <label>Tipo de operación
+            <select id="fichaTipoOperacion" onchange="onFichaTipoOperacionChange()">
+              <option value="Compra directa">Compra directa</option>
+              <option value="Fondo de Inversión">Fondo de Inversión</option>
+              <option value="Cesión">Cesión</option>
+            </select>
+          </label>
+          <label class="moneda-check">
+            <input type="checkbox" id="fichaPagaAlcabala" checked onchange="updateAll()" />
+            ¿Paga alcabala? <span class="moneda-hint">(la paga el comprador)</span>
+          </label>
+          <div class="moneda-aviso" id="fichaMonedaAviso" style="display:none;"></div>
+        </div>
+
         <div class="address" id="addressBar">
           <b>Dirección del inmueble</b>
           <input type="text" id="direccion" placeholder="Escribe la dirección completa..." oninput="updateAll()" />
@@ -1178,8 +1219,13 @@
                   <td class="rm no-print"></td>
                 </tr>
                 <tr class="item fixed-row" id="row-alcabalaExonerado">
-                  <td class="label" style="font-style:italic; color:#8a7638;">Monto exonerado Alcabala (10 UIT del año)</td>
-                  <td class="amt"><input type="text" class="single-amt" id="alcabalaExonerado" placeholder="55,500.00" oninput="updateAll()" /></td>
+                  <td class="label" style="font-style:italic; color:#8a7638;"><span id="label-alcabalaExonerado">Monto exonerado Alcabala (10 UIT del año) · siempre en S/</span></td>
+                  <td class="amt"><input type="text" class="single-amt" id="alcabalaExonerado" placeholder="55,000.00" oninput="updateAll()" /></td>
+                  <td class="rm no-print"></td>
+                </tr>
+                <tr class="item fixed-row" id="row-alcabalaNoAplica" style="display:none;">
+                  <td class="label" style="font-style:italic; color:#8a7638;" id="label-alcabalaNoAplica">Alcabala: no aplica</td>
+                  <td class="amt"><span>—</span></td>
                   <td class="rm no-print"></td>
                 </tr>
                 <tr class="item fixed-row" id="row-alcabalaDepto" style="display:none;">
@@ -1240,7 +1286,7 @@
                 <td class="amt"><span id="agenteAmt">—</span></td>
               </tr>
               <tr class="item" id="row-impuesto">
-                <td class="label">Impuesto a la Renta</td>
+                <td class="label">Impuesto a la ganancia de capital</td>
                 <td class="qty"><input type="text" class="single-qty" id="impuestoQty" placeholder="%" oninput="updateAll()" /></td>
                 <td class="amt"><span id="impuestoAmt">—</span></td>
               </tr>
@@ -1275,6 +1321,8 @@
             </div>
           </div>
         </div>
+
+        <div class="ficha-moneda-nota" id="fichaMonedaNota" style="display:none;"></div>
 
         <div class="footer">
           Se hace de conocimiento del cliente que los datos descritos en esta ficha de rentabilidad son referenciales según la contactabilidad, investigación de campo y análisis de la partida registral.
@@ -3139,7 +3187,7 @@
         'ondragleave="cfProyDragLeave(event)" ondrop="cfProyDrop(event,\'' + p.id + '\')" ondragend="cfProyDragEnd(event)" ' +
         'onclick="cfAbrirDetalle(\'' + p.id + '\')">' +
         '<td class="drag-handle" title="' + (filtrando ? 'Limpia la búsqueda para reordenar con precisión' : 'Arrastra para reordenar') + '" onclick="event.stopPropagation()">⠿⠿</td>' +
-        '<td onclick="event.stopPropagation()"><span class="cf-name-cell"><span id="cf-proy-name-' + p.id + '">' + escapeHtml(p.nombre) + '</span><button class="cf-edit-btn" onclick="cfEditarNombreProyecto(\'' + p.id + '\')" title="Renombrar">✎</button></span></td>' +
+        '<td onclick="event.stopPropagation()"><span class="cf-name-cell"><span id="cf-proy-name-' + p.id + '">' + escapeHtml(p.nombre) + '</span>' + (p.moneda === 'USD' ? '<span class="usd-tag" title="Comprado en dólares · TC ' + (Number(p.tipo_cambio) || 0).toFixed(3) + '">US$</span>' : '') + '<button class="cf-edit-btn" onclick="cfEditarNombreProyecto(\'' + p.id + '\')" title="Renombrar">✎</button></span></td>' +
         '<td onclick="event.stopPropagation()">' + (p.ficha_id ? '<span class="cf-badge-linked" style="cursor:pointer;" onclick="openFichaDesdeProyecto(\'' + p.ficha_id + '\', \'' + p.id + '\')" title="Abrir ficha vinculada">🔗 ' + escapeHtml(cfFichaLabels[p.ficha_id] || '…') + '</span>' : '<span class="cf-pill muted">Sin vincular</span>') + '</td>' +
         '<td onclick="event.stopPropagation()">' + cfEstadoSelectHtml(p) + '</td>' +
         '<td class="num">' + cfFmt(estimadaVTA) + '</td>' +
@@ -3332,7 +3380,7 @@
     const estimadaVTA = (Number(p.est_compra) || 0) + (Number(p.est_gastos_compra) || 0) + (Number(p.est_gastos_post) || 0);
     const precioVenta = Number(p.est_precio_venta) || 0;
     const estAgente = precioVenta * ((Number(p.est_agente_pct) || 0) / 100);
-    const estImpuesto = (precioVenta - (Number(p.est_compra) || 0)) * ((Number(p.est_impuesto_pct) || 0) / 100);
+    const estImpuesto = calcularImpuestoGanancia(precioVenta, Number(p.est_compra) || 0, Number(p.est_impuesto_pct) || 0);
     const estUtilidad = precioVenta - estAgente - estImpuesto - estimadaVTA;
 
     titEl.innerHTML = '<span>' + escapeHtml(p.nombre) + '</span>' +
@@ -3363,12 +3411,19 @@
     // para las 4 cifras base que solo tú conoces (compra, gastos estimados,
     // precio de venta): antes solo se podían fijar una vez, al crear el
     // proyecto, y quedaban fijas para siempre aunque estuvieran mal.
+    // Proyecto comprado en US$ (dic 2026): los montos siguen en soles (para
+    // poder sumar todos los proyectos), con su equivalente en dólares al lado.
+    const esUSD = p.moneda === 'USD' && Number(p.tipo_cambio) > 0;
+    const enUSD = (v) => esUSD ? '<div class="cf-usd-eq">US$ ' + ((Number(v) || 0) / Number(p.tipo_cambio)).toLocaleString('es-PE', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + '</div>' : '';
     function estRow(label, field, estVal, real, tag) {
       return '<tr><td>' + label + (tag ? '<span class="calc-tag">' + tag + '</span>' : '') + '</td>' +
-        '<td><input class="cf-est-input" type="text" value="' + formatAmt(estVal) + '" onchange="cfCambiarEstimado(\'' + p.id + '\', \'' + field + '\', this.value)" /></td>' +
+        '<td><input class="cf-est-input" type="text" value="' + formatAmt(estVal) + '" onchange="cfCambiarEstimado(\'' + p.id + '\', \'' + field + '\', this.value)" />' + enUSD(estVal) + '</td>' +
         '<td>' + cfFmtN(real) + '</td></tr>';
     }
-    let fin = '<tr><th>Concepto</th><th>Estimado</th><th>Real</th></tr>';
+    let fin = '';
+    if (esUSD) fin += '<tr><td colspan="3" class="cf-usd-banner">💵 Comprado en <b>US$</b> · tipo de cambio de la ficha <b>' + Number(p.tipo_cambio).toFixed(3) + '</b> — los montos están en soles; debajo de cada estimado, su equivalente en dólares.</td></tr>';
+    if (p.ficha_id && (p.estado === 'Vendido' || p.estimado_editado_a_mano)) fin += '<tr><td colspan="3" class="cf-protegido-banner">🔒 Estimados protegidos' + (p.estado === 'Vendido' ? ' (proyecto vendido)' : ' (editados a mano)') + ': guardar la ficha ya no los cambia. Para volver a copiarlos de la ficha usa «Traer valores de la Ficha».</td></tr>';
+    fin += '<tr><th>Concepto</th><th>Estimado</th><th>Real</th></tr>';
     fin += estRow('Precio de venta', 'est_precio_venta', precioVenta, precioVenta);
     fin += estRow('Monto de compra total', 'est_compra', p.est_compra, u.compraReal, 'suma en vivo de la bitácora');
     fin += estRow('Gastos para la compra-venta', 'est_gastos_compra', p.est_gastos_compra, u.gCompraReal, 'suma en vivo de la bitácora');
@@ -3380,7 +3435,7 @@
     fin += '<tr><td>Agente inmobiliario (<input class="cf-pct-input" type="number" step="0.1" value="' + (p.est_agente_pct || 0) + '" onchange="cfCambiarEstimado(\'' + p.id + '\', \'est_agente_pct\', this.value)" />%)</td>' +
       '<td><input class="cf-est-input" type="text" value="' + formatAmt(-estAgente) + '" onchange="cfCambiarAgenteMonto(\'' + p.id + '\', this.value)" /></td>' +
       '<td>' + cfFmtN(-u.agenteReal) + '</td></tr>';
-    fin += '<tr><td>Impuesto a la renta (<input class="cf-pct-input" type="number" step="0.1" value="' + (p.est_impuesto_pct || 0) + '" onchange="cfCambiarEstimado(\'' + p.id + '\', \'est_impuesto_pct\', this.value)" />%)</td>' +
+    fin += '<tr><td>Impuesto a la ganancia de capital (<input class="cf-pct-input" type="number" step="0.1" value="' + (p.est_impuesto_pct || 0) + '" onchange="cfCambiarEstimado(\'' + p.id + '\', \'est_impuesto_pct\', this.value)" />%)</td>' +
       '<td><input class="cf-est-input" type="text" value="' + formatAmt(-estImpuesto) + '" onchange="cfCambiarImpuestoMonto(\'' + p.id + '\', this.value)" /></td>' +
       '<td>' + cfFmtN(-u.impuestoReal) + '</td></tr>';
     fin += row('Intereses', 0, -u.interesesReal, u.interesesReal ? 'calculado de los préstamos vinculados →' : 'sin préstamos vinculados');
@@ -3447,7 +3502,7 @@
   async function cfCambiarEstimado(pid, field, val) {
     const num = parseNum(val);
     try {
-      await cfPersistProyecto(pid, { [field]: num });
+      await cfPersistProyecto(pid, { [field]: num, estimado_editado_a_mano: true });
       cfRenderDetalle(); cfRenderResumen(); cfRenderProyectos();
       showToast('Estimado actualizado ✓');
     } catch (err) {
@@ -3472,7 +3527,7 @@
     const monto = Math.abs(parseNum(val));
     const pct = (monto / precioVenta) * 100;
     try {
-      await cfPersistProyecto(pid, { est_agente_pct: pct });
+      await cfPersistProyecto(pid, { est_agente_pct: pct, estimado_editado_a_mano: true });
       cfRenderDetalle(); cfRenderResumen(); cfRenderProyectos();
       showToast('Estimado actualizado ✓');
     } catch (err) {
@@ -3495,7 +3550,7 @@
     const monto = Math.abs(parseNum(val));
     const pct = (monto / base) * 100;
     try {
-      await cfPersistProyecto(pid, { est_impuesto_pct: pct });
+      await cfPersistProyecto(pid, { est_impuesto_pct: pct, estimado_editado_a_mano: true });
       cfRenderDetalle(); cfRenderResumen(); cfRenderProyectos();
       showToast('Estimado actualizado ✓');
     } catch (err) {
@@ -3665,45 +3720,54 @@
   // OJO: este objeto se usa tal cual como los datos a GRABAR en el proyecto
   // (cfPersistProyecto → saveProyectoFinanciero) — no le agregues campos que
   // no sean columnas reales de "proyectos_financieros", o la grabada falla.
+  //
+  // Dic 2026: Control Financiero es todo en SOLES. Si la ficha es en US$,
+  // estos montos se convierten con el tipo de cambio fijo de la ficha, y se
+  // guarda también la moneda/TC de origen (columnas moneda y tipo_cambio de
+  // proyectos_financieros) para que el proyecto muestre que fue en dólares.
+  // Si la ficha es en US$ y no tiene tipo de cambio, devuelve null: no hay
+  // cómo convertir, así que no se manda nada (mejor que mezclar monedas).
+  // Agente / impuesto vacíos = 0% (antes se asumía 3% y 5%: la ficha y
+  // Control Financiero daban utilidades distintas).
   function fichaValoresEstimados(f) {
+    const factor = fichaTCDe(f);
+    if (!(factor > 0)) return null;
     const compraSum = sumItems(f.compra_items);
     const gcompraSum = sumItems(f.gastos_compra_items);
     const gpostSum = sumItems(f.gastos_post_items);
     const alcabalaAmt = fichaAlcabalaAmt(f, compraSum);
-    const alcabalaReady = compraSum > 0;
     const gbancariosBase = compraSum + alcabalaAmt + gpostSum;
-    const gbancariosAmt = (!isEmpty(f.gbancarios_qty) && alcabalaReady) ? (gbancariosBase * parseNum(f.gbancarios_qty) / 100) : 0;
+    const gbancariosAmt = (!isEmpty(f.gbancarios_qty) && compraSum > 0) ? (gbancariosBase * parseNum(f.gbancarios_qty) / 100) : 0;
     return {
-      est_compra: compraSum,
-      est_gastos_compra: gcompraSum + alcabalaAmt + gbancariosAmt,
-      est_gastos_post: gpostSum,
-      est_precio_venta: parseNum(f.precio_venta) || 0,
-      est_agente_pct: !isEmpty(f.agente_qty) ? parseNum(f.agente_qty) : 3,
-      est_impuesto_pct: !isEmpty(f.impuesto_qty) ? parseNum(f.impuesto_qty) : 5,
+      est_compra: compraSum * factor,
+      est_gastos_compra: (gcompraSum + alcabalaAmt + gbancariosAmt) * factor,
+      est_gastos_post: gpostSum * factor,
+      est_precio_venta: (parseNum(f.precio_venta) || 0) * factor,
+      est_agente_pct: !isEmpty(f.agente_qty) ? parseNum(f.agente_qty) : 0,
+      est_impuesto_pct: !isEmpty(f.impuesto_qty) ? parseNum(f.impuesto_qty) : 0,
+      moneda: fichaMonedaDe(f),
+      tipo_cambio: fichaMonedaDe(f) === 'USD' ? factor : null,
     };
   }
 
-  // Alcabala calculada de una Ficha (misma fórmula que usa el propio
-  // formulario) — separada en su propia función porque la necesitan tanto
-  // fichaValoresEstimados() como fichaTotalInversionSinBancarios() de abajo.
+  // Alcabala de una Ficha guardada, EN LA MONEDA DE LA FICHA — misma
+  // fórmula que la pantalla (calcularAlcabala). Si no paga alcabala
+  // (cesión) es 0; si es en US$ sin tipo de cambio, también 0 (la ficha lo
+  // avisa en pantalla y fichaValoresEstimados no la manda a Control Financiero).
   function fichaAlcabalaAmt(f, compraSum) {
-    const alcabalaExonerado = !isEmpty(f.alcabala_exonerado) ? parseNum(f.alcabala_exonerado) : ALCABALA_EXONERADO_FALLBACK;
-    if (compraSum <= 0) return 0;
-    if (f.incluye_estacionamiento && !isEmpty(f.valor_estacionamiento)) {
-      const valorEstac = Math.min(Math.max(0, parseNum(f.valor_estacionamiento)), compraSum);
-      const valorDepto = Math.max(0, compraSum - valorEstac);
-      const baseDepto = Math.max(0, valorDepto - alcabalaExonerado);
-      const baseEstac = Math.max(0, valorEstac - alcabalaExonerado);
-      return (baseDepto * 3 / 100) + (baseEstac * 3 / 100);
-    }
-    const alcabalaBase = Math.max(0, compraSum - alcabalaExonerado);
-    return alcabalaBase * 3 / 100;
+    const alc = calcularAlcabala({
+      compraSum,
+      valorEstac: (f.incluye_estacionamiento && !isEmpty(f.valor_estacionamiento)) ? parseNum(f.valor_estacionamiento) : null,
+      exoneradoSoles: !isEmpty(f.alcabala_exonerado) ? parseNum(f.alcabala_exonerado) : getAlcabalaExoneradoDefault(),
+      moneda: fichaMonedaDe(f),
+      tc: fichaTCDe(f),
+      paga: f.paga_alcabala !== false
+    });
+    return alc.faltaTC ? 0 : alc.total;
   }
 
   // Utilidad Neta de una Ficha guardada, con la MISMA fórmula que muestra la
-  // propia ficha (updateAll): incluye Gastos Bancarios y la alcabala separada
-  // del estacionamiento. Antes la lista de fichas no restaba los Gastos
-  // Bancarios y mostraba una utilidad más alta (corregido el 23-oct-2026).
+  // propia ficha (updateAll), en la moneda de la ficha.
   function fichaUtilidadNeta(f) {
     const precioVenta = parseNum(f.precio_venta);
     if (!precioVenta) return null;
@@ -3713,20 +3777,22 @@
     const gbancariosAmt = (!isEmpty(f.gbancarios_qty) && compraSum > 0) ? ((compraSum + alcabalaAmt + gpostSum) * parseNum(f.gbancarios_qty) / 100) : 0;
     const totalInversion = compraSum + sumItems(f.gastos_compra_items) + alcabalaAmt + gbancariosAmt + gpostSum;
     const agenteAmt = !isEmpty(f.agente_qty) ? precioVenta * parseNum(f.agente_qty) / 100 : 0;
-    const impuestoAmt = !isEmpty(f.impuesto_qty) ? (precioVenta - compraSum) * parseNum(f.impuesto_qty) / 100 : 0;
+    const impuestoAmt = !isEmpty(f.impuesto_qty) ? calcularImpuestoGanancia(precioVenta, compraSum, parseNum(f.impuesto_qty)) : 0;
     return precioVenta - agenteAmt - impuestoAmt - totalInversion;
   }
 
   // Cuánto costaría el proyecto según esta Ficha SIN contar los Gastos
-  // Bancarios (intereses/comisiones del propio préstamo) — es la base que se
-  // usa para sugerir el monto de un préstamo nuevo. Se calcula aparte de
-  // fichaValoresEstimados() (que no puede llevar este dato, ver nota arriba).
+  // Bancarios — base para sugerir el monto de un préstamo nuevo. En SOLES
+  // (los préstamos de Control Financiero son en soles); null si la ficha es
+  // en US$ sin tipo de cambio.
   function fichaTotalInversionSinBancarios(f) {
+    const factor = fichaTCDe(f);
+    if (!(factor > 0)) return null;
     const compraSum = sumItems(f.compra_items);
     const gcompraSum = sumItems(f.gastos_compra_items);
     const gpostSum = sumItems(f.gastos_post_items);
     const alcabalaAmt = fichaAlcabalaAmt(f, compraSum);
-    return compraSum + gcompraSum + alcabalaAmt + gpostSum;
+    return (compraSum + gcompraSum + alcabalaAmt + gpostSum) * factor;
   }
 
   // Cada vez que se guarda una Ficha, empuja sus valores recién calculados a
@@ -3762,7 +3828,14 @@
       // Aviso cuando el proyecto lo acaba de crear la base (en los últimos 10 minutos).
       const recien = vinculados.find(p => fichaRecord.estado === 'Comprado' && p.created_at && (Date.now() - Date.parse(p.created_at)) < 10 * 60000 && !cfAvisoProyectoCreado[p.id]);
       if (recien) { cfAvisoProyectoCreado[recien.id] = true; showToast('Se creó el proyecto «' + recien.nombre + '» en Control Financiero (En venta) ✓'); }
+      // Protección (dic 2026): el guardado automático ya NO pisa un proyecto
+      // Vendido ni uno cuyos Estimados se editaron a mano en Control
+      // Financiero — antes cualquier tecla en la ficha los sobrescribía. En
+      // esos casos queda el aviso "Ficha desactualizada" y el botón manual
+      // "Traer valores de la Ficha" sigue funcionando.
+      if (!valores) return;
       for (const p of vinculados) {
+        if (p.estado === 'Vendido' || p.estimado_editado_a_mano) continue;
         await cfPersistProyecto(p.id, valores);
       }
       // Solo re-dibujamos si Control Financiero ya estaba cargado en esta
@@ -3790,8 +3863,12 @@
     let ficha;
     try { ficha = await db.getFicha(p.ficha_id); } catch (err) { console.error(err); showToast('No se pudo cargar la ficha.'); return; }
     if (!ficha) { showToast('No se encontró la ficha vinculada.'); return; }
+    const valores = fichaValoresEstimados(ficha);
+    if (!valores) { showToast('La ficha está en US$ y no tiene tipo de cambio: escríbelo en la ficha primero.'); return; }
     try {
-      await cfPersistProyecto(pid, fichaValoresEstimados(ficha));
+      // Traer a propósito = el proyecto vuelve a seguir a la ficha (se quita
+      // la marca de "editado a mano").
+      await cfPersistProyecto(pid, { ...valores, estimado_editado_a_mano: false });
       if (cfCurrentProyectoId === pid) cfRenderDetalle();
       cfRenderProyectos();
       showToast('Valores traídos desde la Ficha ✓');
@@ -4906,10 +4983,12 @@
           (f.propietario_nombre ? '<div class="owner">👤 ' + escapeHtml(f.propietario_nombre) + '</div>' : '') +
           '<div class="meta">' +
             '<span class="cf-pill estado-pill ' + fichaEstadoClase(f.estado || 'Analizando') + '">' + escapeHtml(f.estado || 'Analizando') + '</span>' +
+            (f.tipo_operacion === 'Cesión' ? '<span class="cesion-tag">Cesión</span> ' : '') +
+            (fichaMonedaDe(f) === 'USD' ? '<span class="usd-tag">US$</span> ' : '') +
             escapeHtml(f.distrito || '') + (f.updated_at ? ' · actualizado ' + new Date(f.updated_at).toLocaleDateString('es-PE') : '') +
           '</div>' +
         '</div>' +
-        '<div class="utilidad">' + (utilidad === null ? '' : fmt(utilidad)) + '</div>' +
+        '<div class="utilidad">' + (utilidad === null ? '' : fmtMon(utilidad, fichaMonedaDe(f))) + '</div>' +
         '<button class="del-btn" onclick="deleteFichaConfirm(\'' + f.id + '\', ' + JSON.stringify(f.triang_id || '').replace(/"/g,'&quot;') + ')">×</button>';
       listEl.appendChild(row);
     });
@@ -5048,6 +5127,67 @@
   function isEmpty(v) { return v === undefined || v === null || String(v).trim() === ''; }
   function fmt(n) { return 'S/ ' + n.toLocaleString('es-PE', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
   function fmtPct(n) { return n.toLocaleString('es-PE', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + '%'; }
+
+  /* ---- Moneda de la ficha (dic 2026) ----
+   * Cada ficha tiene su moneda (S/ o US$) y, si es en dólares, su propio
+   * tipo de cambio FIJO (no se mueve aunque después registres otro en
+   * Control Financiero). Todo lo que se escribe en la ficha va en su moneda,
+   * EXCEPTO el monto exonerado de alcabala, que por ley es en soles. */
+  function fmtMon(n, moneda) {
+    return (moneda === 'USD' ? 'US$ ' : 'S/ ') + n.toLocaleString('es-PE', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  }
+  function fichaMonedaActual() { return document.getElementById('fichaMoneda').value === 'USD' ? 'USD' : 'PEN'; }
+  function fichaTCActual() { return parseNum(document.getElementById('fichaTipoCambio').value); }
+  function fmtF(n) { return fmtMon(n, fichaMonedaActual()); }
+  // Moneda / tipo de cambio de una ficha GUARDADA (las de antes de dic-2026
+  // no traen moneda: son en soles).
+  function fichaMonedaDe(f) { return f && f.moneda === 'USD' ? 'USD' : 'PEN'; }
+  function fichaTCDe(f) { return f && f.moneda === 'USD' ? (Number(f.tipo_cambio) || 0) : 1; }
+
+  /* ---- UIT por año (monto exonerado de alcabala = 10 UIT del año) ----
+   * Cuando el MEF publique la UIT de un año nuevo, agrégala aquí. Mientras
+   * no esté, se usa la del último año registrado y la ficha lo avisa. */
+  const UIT_POR_ANIO = { 2024: 5150, 2025: 5350, 2026: 5500 };
+  function anioActualLima() { return Number(new Date().toLocaleString('en-US', { timeZone: 'America/Lima', year: 'numeric' })); }
+  function uitDelAnio(anio) {
+    if (UIT_POR_ANIO[anio]) return { anio, valor: UIT_POR_ANIO[anio], exacto: true };
+    const anios = Object.keys(UIT_POR_ANIO).map(Number).filter(a => a <= anio).sort((a, b) => b - a);
+    const usado = anios.length ? anios[0] : Math.max(...Object.keys(UIT_POR_ANIO).map(Number));
+    return { anio: usado, valor: UIT_POR_ANIO[usado], exacto: false, pedido: anio };
+  }
+
+  /* Alcabala de una ficha — UNA sola fórmula para la pantalla, la lista de
+   * fichas y Control Financiero (antes había dos copias que podían diferir).
+   * Entra y sale en la MONEDA DE LA FICHA; por dentro se calcula en soles,
+   * que es como la cobra la municipalidad: (valor en S/ − 10 UIT) × 3%.
+   *   compraSum, valorEstac: en moneda de la ficha (valorEstac = null si no
+   *     hay estacionamiento con partida propia)
+   *   exoneradoSoles: monto exonerado en S/
+   *   tc: soles por dólar (1 si la ficha es en soles)
+   * Devuelve { total, depto, estac } en moneda de la ficha y sus versiones
+   * en soles, o { faltaTC: true } si la ficha es en dólares sin tipo de cambio. */
+  function calcularAlcabala({ compraSum, valorEstac, exoneradoSoles, moneda, tc, paga }) {
+    const cero = { total: 0, depto: 0, estac: 0, totalSoles: 0, deptoSoles: 0, estacSoles: 0, separada: false, faltaTC: false };
+    if (paga === false || !(compraSum > 0)) return cero;
+    const factor = moneda === 'USD' ? tc : 1;
+    if (!(factor > 0)) return { ...cero, faltaTC: true };
+    const ex = Math.max(0, exoneradoSoles || 0);
+    if (valorEstac !== null && valorEstac !== undefined) {
+      const ve = Math.min(Math.max(0, valorEstac), compraSum);
+      const vd = Math.max(0, compraSum - ve);
+      const deptoSoles = Math.max(0, vd * factor - ex) * 3 / 100;
+      const estacSoles = Math.max(0, ve * factor - ex) * 3 / 100;
+      return { total: (deptoSoles + estacSoles) / factor, depto: deptoSoles / factor, estac: estacSoles / factor,
+        totalSoles: deptoSoles + estacSoles, deptoSoles, estacSoles, separada: true, faltaTC: false };
+    }
+    const totalSoles = Math.max(0, compraSum * factor - ex) * 3 / 100;
+    return { ...cero, total: totalSoles / factor, totalSoles };
+  }
+  // Impuesto a la ganancia de capital: % sobre (venta − compra), nunca
+  // negativo (si no hay ganancia, no hay impuesto).
+  function calcularImpuestoGanancia(precioVenta, compraSum, pct) {
+    return Math.max(0, precioVenta - compraSum) * pct / 100;
+  }
   function formatAmt(v) { return parseNum(v).toLocaleString('es-PE', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
   // Para Agente Inmobiliario / Impuesto a la Renta: sin esto, el PDF muestra
   // solo el número suelto ("3") sin ninguna pista de que es un porcentaje.
@@ -5118,47 +5258,64 @@
     const gcompra = sumSection('gastos-compra', 'tb-gcompra');
     const gpost = sumSection('gastos-post', 'tb-gpost');
 
-    // Alcabala = (Monto de Compra Total − monto exonerado) × 3%. El monto
-    // exonerado (10 UIT del año) se escribe a mano porque cambia cada año;
-    // si no hay Monto de Compra Total todavía, no tiene sentido calcularla.
+    // Alcabala (dic 2026): la calcula calcularAlcabala() — en soles por dentro
+    // (como la cobra la municipalidad) y mostrada en la moneda de la ficha.
+    // El monto exonerado (10 UIT del año) siempre es en soles; si se deja
+    // vacío se usa el del año actual (antes la pantalla calculaba con 0 y lo
+    // guardado con 55,500: no coincidían). Si la operación no paga alcabala
+    // (cesión), todas sus filas se ocultan y se muestra "no aplica".
+    const moneda = fichaMonedaActual();
+    const tc = fichaTCActual();
+    const pagaAlcabala = document.getElementById('fichaPagaAlcabala').checked;
+    actualizarBarraMoneda(moneda, tc);
+    // La moneda también en los títulos (los montos que se escriben no llevan símbolo).
+    document.getElementById('title-compra').textContent = 'Gastos de Compra' + (moneda === 'USD' ? ' (en US$)' : '');
+    document.getElementById('title-venta').textContent = 'Venta y Rentabilidad' + (moneda === 'USD' ? ' (en US$)' : '');
     const alcabalaExoneradoVal = document.getElementById('alcabalaExonerado').value;
-    const alcabalaExonerado = parseNum(alcabalaExoneradoVal);
-    const alcabalaReady = compra.filledCount > 0;
+    const alcabalaExonerado = isEmpty(alcabalaExoneradoVal) ? getAlcabalaExoneradoDefault() : parseNum(alcabalaExoneradoVal);
+    const alcabalaReady = compra.filledCount > 0 && pagaAlcabala;
 
     // Si el inmueble incluye un estacionamiento con partida registral propia,
-    // cada uno paga su propia Alcabala con su propia exoneración de 10 UIT —
-    // sumarlos en un solo cálculo (como antes) subestima o sobreestima el
-    // impuesto real. El valor del departamento se calcula solo, restando del
-    // Monto de Compra Total, para que los dos montos nunca queden
-    // desincronizados entre sí.
+    // cada uno paga su propia Alcabala con su propia exoneración de 10 UIT.
+    // El valor del departamento se calcula solo, restando del Monto de
+    // Compra Total, para que los dos montos nunca queden desincronizados.
     const incluyeEstac = document.getElementById('incluyeEstacionamiento').checked;
-    document.getElementById('row-valorEstacionamiento').style.display = incluyeEstac ? '' : 'none';
-    document.getElementById('row-valorEstacionamiento').classList.toggle('hide-print', !incluyeEstac);
+    const mostrarEstac = incluyeEstac && pagaAlcabala;
+    document.getElementById('row-valorEstacionamiento').style.display = mostrarEstac ? '' : 'none';
+    document.getElementById('row-valorEstacionamiento').classList.toggle('hide-print', !mostrarEstac);
+    document.getElementById('row-estacToggle').style.display = pagaAlcabala ? '' : 'none';
     const valorEstacVal = document.getElementById('valorEstacionamiento').value;
-    const valorEstac = incluyeEstac ? Math.min(Math.max(0, parseNum(valorEstacVal)), compra.sum) : 0;
     const estacListo = incluyeEstac && alcabalaReady && !isEmpty(valorEstacVal);
 
-    let alcabalaAmt;
-    if (estacListo) {
-      const valorDepto = Math.max(0, compra.sum - valorEstac);
-      const baseDepto = Math.max(0, valorDepto - alcabalaExonerado);
-      const baseEstac = Math.max(0, valorEstac - alcabalaExonerado);
-      const alcabalaDeptoAmt = baseDepto * 3 / 100;
-      const alcabalaEstacAmt = baseEstac * 3 / 100;
-      alcabalaAmt = alcabalaDeptoAmt + alcabalaEstacAmt;
-      document.getElementById('alcabalaDeptoAmt').textContent = fmt(alcabalaDeptoAmt);
-      document.getElementById('alcabalaEstacAmt').textContent = fmt(alcabalaEstacAmt);
-      document.getElementById('label-alcabala').textContent = 'Alcabala Total (Depto + Estacionamiento)';
+    const alc = calcularAlcabala({
+      compraSum: compra.sum,
+      valorEstac: estacListo ? parseNum(valorEstacVal) : null,
+      exoneradoSoles: alcabalaExonerado,
+      moneda, tc, paga: pagaAlcabala
+    });
+    const alcabalaAmt = alcabalaReady && !alc.faltaTC ? alc.total : 0;
+    const enSoles = (montoSoles) => moneda === 'USD' ? ' · S/ ' + montoSoles.toLocaleString('es-PE', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : '';
+    if (estacListo && !alc.faltaTC) {
+      document.getElementById('alcabalaDeptoAmt').textContent = fmtF(alc.depto);
+      document.getElementById('alcabalaEstacAmt').textContent = fmtF(alc.estac);
+      document.getElementById('label-alcabala').textContent = 'Alcabala Total (Depto + Estacionamiento)' + enSoles(alc.totalSoles);
     } else {
-      const alcabalaBase = Math.max(0, compra.sum - alcabalaExonerado);
-      alcabalaAmt = alcabalaReady ? (alcabalaBase * 3 / 100) : 0;
-      document.getElementById('label-alcabala').textContent = 'Alcabala (excedente × 3%)';
+      document.getElementById('label-alcabala').textContent = 'Alcabala (excedente × 3%)' + (alcabalaReady && !alc.faltaTC ? enSoles(alc.totalSoles) : '');
     }
-    document.getElementById('row-alcabalaDepto').style.display = estacListo ? '' : 'none';
-    document.getElementById('row-alcabalaEstac').style.display = estacListo ? '' : 'none';
+    const uit = uitDelAnio(anioActualLima());
+    document.getElementById('label-alcabalaExonerado').textContent =
+      'Monto exonerado Alcabala (10 UIT ' + uit.anio + ' = S/ ' + (uit.valor * 10).toLocaleString('es-PE') + ')' +
+      (uit.exacto ? '' : ' ⚠ falta registrar la UIT ' + uit.pedido) + ' · siempre en S/';
+    document.getElementById('row-alcabalaExonerado').style.display = pagaAlcabala ? '' : 'none';
+    document.getElementById('row-alcabala').style.display = pagaAlcabala ? '' : 'none';
+    document.getElementById('row-alcabalaNoAplica').style.display = pagaAlcabala ? 'none' : '';
+    document.getElementById('label-alcabalaNoAplica').textContent = 'Alcabala: no aplica (' + document.getElementById('fichaTipoOperacion').value.toLowerCase() + ')';
+    document.getElementById('row-alcabalaNoAplica').classList.toggle('hide-print', pagaAlcabala || compra.filledCount === 0);
+    document.getElementById('row-alcabalaDepto').style.display = (estacListo && !alc.faltaTC) ? '' : 'none';
+    document.getElementById('row-alcabalaEstac').style.display = (estacListo && !alc.faltaTC) ? '' : 'none';
     document.getElementById('row-alcabalaDepto').classList.toggle('hide-print', !estacListo);
     document.getElementById('row-alcabalaEstac').classList.toggle('hide-print', !estacListo);
-    document.getElementById('alcabalaAmt').textContent = alcabalaReady ? fmt(alcabalaAmt) : '—';
+    document.getElementById('alcabalaAmt').textContent = !alcabalaReady ? '—' : (alc.faltaTC ? 'Falta TC' : fmtF(alcabalaAmt));
     document.getElementById('row-alcabalaExonerado').classList.toggle('hide-print', !alcabalaReady);
     document.getElementById('row-alcabala').classList.toggle('hide-print', !alcabalaReady);
 
@@ -5171,23 +5328,23 @@
     const gbancariosReady = !isEmpty(gbancariosQtyVal) && compra.filledCount > 0;
     const gbancariosBase = compra.sum + alcabalaAmt + gpost.sum;
     const gbancariosAmt = gbancariosReady ? (gbancariosBase * gbancariosPct / 100) : 0;
-    document.getElementById('gbancariosAmt').textContent = gbancariosReady ? fmt(gbancariosAmt) : '—';
+    document.getElementById('gbancariosAmt').textContent = gbancariosReady ? fmtF(gbancariosAmt) : '—';
     document.getElementById('row-gbancariosQty').classList.toggle('hide-print', !gbancariosReady);
     document.getElementById('row-gbancarios').classList.toggle('hide-print', !gbancariosReady);
 
     const gcompraTotal = gcompra.sum + alcabalaAmt + gbancariosAmt;
 
-    document.getElementById('disp-compra').textContent = fmt(compra.sum);
-    document.getElementById('disp-gcompra').textContent = fmt(gcompraTotal);
-    document.getElementById('disp-gpost').textContent = fmt(gpost.sum);
+    document.getElementById('disp-compra').textContent = fmtF(compra.sum);
+    document.getElementById('disp-gcompra').textContent = fmtF(gcompraTotal);
+    document.getElementById('disp-gpost').textContent = fmtF(gpost.sum);
 
     document.getElementById('tb-compra').querySelector('.sub').classList.toggle('hide-print', compra.filledCount === 0);
     document.getElementById('tb-gcompra').querySelector('.sub2').classList.toggle('hide-print', gcompra.filledCount === 0 && !alcabalaReady && !gbancariosReady);
     document.getElementById('tb-gpost').querySelector('.sub2').classList.toggle('hide-print', gpost.filledCount === 0);
 
     const totalInversion = compra.sum + gcompraTotal + gpost.sum;
-    document.getElementById('disp-totalLeft').textContent = fmt(totalInversion);
-    document.getElementById('disp-totalRight').textContent = fmt(totalInversion);
+    document.getElementById('disp-totalLeft').textContent = fmtF(totalInversion);
+    document.getElementById('disp-totalRight').textContent = fmtF(totalInversion);
     const anyLeftData = (compra.filledCount + gcompra.filledCount + gpost.filledCount) > 0 || alcabalaReady || gbancariosReady;
 
     const precioVentaVal = document.getElementById('precioVenta').value;
@@ -5197,21 +5354,21 @@
     const agentePct = parseNum(agenteQtyVal);
     const agenteReady = !isEmpty(agenteQtyVal) && !isEmpty(precioVentaVal);
     const agenteAmt = agenteReady ? (precioVenta * agentePct / 100) : 0;
-    document.getElementById('agenteAmt').textContent = agenteReady ? fmt(agenteAmt) : '—';
+    document.getElementById('agenteAmt').textContent = agenteReady ? fmtF(agenteAmt) : '—';
     document.getElementById('row-agente').classList.toggle('hide-print', !agenteReady);
 
     const impuestoQtyVal = document.getElementById('impuestoQty').value;
     const impuestoPct = parseNum(impuestoQtyVal);
     const impuestoReady = !isEmpty(impuestoQtyVal) && !isEmpty(precioVentaVal);
-    const baseImpuesto = precioVenta - compra.sum;
-    const impuestoAmt = impuestoReady ? (baseImpuesto * impuestoPct / 100) : 0;
-    document.getElementById('impuestoAmt').textContent = impuestoReady ? fmt(impuestoAmt) : '—';
+    // Impuesto a la ganancia de capital: % sobre (venta − compra), nunca negativo.
+    const impuestoAmt = impuestoReady ? calcularImpuestoGanancia(precioVenta, compra.sum, impuestoPct) : 0;
+    document.getElementById('impuestoAmt').textContent = impuestoReady ? fmtF(impuestoAmt) : '—';
     document.getElementById('row-impuesto').classList.toggle('hide-print', !impuestoReady);
 
     document.getElementById('row-precioVenta').classList.toggle('hide-print', isEmpty(precioVentaVal));
 
     const utilidadNeta = precioVenta - agenteAmt - impuestoAmt - totalInversion;
-    document.getElementById('disp-utilidad').textContent = fmt(utilidadNeta);
+    document.getElementById('disp-utilidad').textContent = fmtF(utilidadNeta);
 
     const rentBruta = totalInversion > 0 ? (utilidadNeta / totalInversion * 100) : null;
     const rentNeta = precioVenta > 0 ? (utilidadNeta / precioVenta * 100) : null;
@@ -5228,10 +5385,10 @@
     const rightHasData = !isEmpty(precioVentaVal) || !isEmpty(agenteQtyVal) || !isEmpty(impuestoQtyVal);
     document.getElementById('title-venta').classList.toggle('hide-print', !rightHasData);
 
-    document.getElementById('disp-resMonto').textContent = fmt(compra.sum);
-    document.getElementById('disp-resGastos').textContent = fmt(gcompraTotal + gpost.sum);
-    document.getElementById('disp-resPrecio').textContent = fmt(precioVenta);
-    document.getElementById('disp-resUtilidad').textContent = fmt(utilidadNeta);
+    document.getElementById('disp-resMonto').textContent = fmtF(compra.sum);
+    document.getElementById('disp-resGastos').textContent = fmtF(gcompraTotal + gpost.sum);
+    document.getElementById('disp-resPrecio').textContent = fmtF(precioVenta);
+    document.getElementById('disp-resUtilidad').textContent = fmtF(utilidadNeta);
     document.getElementById('row-resMonto').classList.toggle('hide-print', compra.filledCount === 0);
     document.getElementById('row-resGastos').classList.toggle('hide-print', (gcompra.filledCount + gpost.filledCount) === 0 && !alcabalaReady && !gbancariosReady);
     document.getElementById('row-resPrecio').classList.toggle('hide-print', isEmpty(precioVentaVal));
@@ -5258,9 +5415,6 @@
       const v = e.target.value;
       if (!isEmpty(v)) e.target.value = formatAmt(v);
       autosizeAmountFont(e.target);
-      if (e.target.id === 'alcabalaExonerado' && !isEmpty(v)) {
-        try { localStorage.setItem('libera_alcabala_exonerado', String(parseNum(v))); } catch (e2) { /* localStorage no disponible */ }
-      }
     } else if (e.target && e.target.matches && e.target.matches('input.single-qty')) {
       const v = e.target.value;
       if (!isEmpty(v)) e.target.value = formatQty(v);
@@ -6242,13 +6396,88 @@
   // El monto exonerado de Alcabala (10 UIT) cambia una vez al año — se
   // recuerda el último valor usado (localStorage) para que no haya que
   // escribirlo en cada ficha nueva, solo cuando cambie.
-  const ALCABALA_EXONERADO_FALLBACK = 55500;
+  // Monto exonerado por defecto = 10 UIT del año en curso (dic 2026). Antes
+  // venía de un valor fijo (55,500) o del que cada navegador recordaba, y por
+  // eso unas fichas tenían 55,000 y otras 55,500.
   function getAlcabalaExoneradoDefault() {
+    return uitDelAnio(anioActualLima()).valor * 10;
+  }
+  // Se mantiene el nombre por compatibilidad con el resto del código.
+  const ALCABALA_EXONERADO_FALLBACK = UIT_POR_ANIO[2026] * 10;
+
+  /* ---- Barra de moneda / tipo de operación de la ficha ---- */
+  let fichaTCVigenteCache = null; // { valor, fecha } del último TC de Control Financiero
+  async function cargarTCVigente() {
+    if (fichaTCVigenteCache) return fichaTCVigenteCache;
     try {
-      const stored = localStorage.getItem('libera_alcabala_exonerado');
-      if (!isEmpty(stored)) return parseNum(stored);
-    } catch (e) { /* localStorage no disponible, se usa el valor de referencia */ }
-    return ALCABALA_EXONERADO_FALLBACK;
+      const lista = (typeof cfTiposCambio !== 'undefined' && cfTiposCambio.length) ? cfTiposCambio : await db.listTiposCambioFinanciero();
+      const ult = [...(lista || [])].sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)))[0];
+      if (ult && Number(ult.valor) > 0) fichaTCVigenteCache = { valor: Number(ult.valor), fecha: ult.fecha };
+    } catch (err) { console.error(err); }
+    return fichaTCVigenteCache;
+  }
+  function actualizarBarraMoneda(moneda, tc) {
+    const esUSD = moneda === 'USD';
+    document.getElementById('fichaTCWrap').style.display = esUSD ? '' : 'none';
+    const hint = document.getElementById('fichaTCHint');
+    hint.textContent = (esUSD && fichaTCVigenteCache) ? 'vigente en Control Financiero: ' + fichaTCVigenteCache.valor.toFixed(3) + ' (desde ' + fichaTCVigenteCache.fecha + ')' : '';
+    const aviso = document.getElementById('fichaMonedaAviso');
+    const faltaTC = esUSD && !(tc > 0);
+    aviso.style.display = faltaTC ? '' : 'none';
+    aviso.textContent = faltaTC ? '⚠ Escribe el tipo de cambio: sin él no se puede calcular la alcabala ni pasar los montos a Control Financiero.' : '';
+    const nota = document.getElementById('fichaMonedaNota');
+    nota.style.display = esUSD ? '' : 'none';
+    nota.textContent = esUSD ? 'Montos expresados en dólares americanos (US$). Tipo de cambio usado: S/ ' + (tc > 0 ? tc.toFixed(3) : '—') + ' por US$. La alcabala se calcula en soles con ese tipo de cambio.' : '';
+  }
+  // Montos de la ficha que están en SU moneda (el exonerado y la tasación no:
+  // esos son siempre en soles).
+  function fichaInputsEnMoneda() {
+    return [...document.querySelectorAll('#tb-compra input.line-amt, #tb-gcompra input.line-amt, #tb-gpost input.line-amt'),
+      document.getElementById('valorEstacionamiento'), document.getElementById('precioVenta')];
+  }
+  let fichaMonedaAnterior = 'PEN';
+  async function onFichaMonedaChange() {
+    const nueva = fichaMonedaActual();
+    const anterior = fichaMonedaAnterior;
+    if (nueva === anterior) return;
+    const tcInput = document.getElementById('fichaTipoCambio');
+    if (nueva === 'USD' && !(fichaTCActual() > 0)) {
+      const v = await cargarTCVigente();
+      if (v) tcInput.value = v.valor.toFixed(3);
+    }
+    const hayMontos = fichaInputsEnMoneda().some(inp => inp && !isEmpty(inp.value));
+    const tc = fichaTCActual();
+    if (hayMontos) {
+      if (!(tc > 0)) {
+        alert('Para cambiar la moneda de una ficha que ya tiene montos, primero necesito el tipo de cambio. Escríbelo en "Tipo de cambio" y vuelve a elegir la moneda.');
+        document.getElementById('fichaMoneda').value = anterior;
+        updateAll();
+        return;
+      }
+      const convertir = confirm('Esta ficha ya tiene montos en ' + (anterior === 'USD' ? 'US$' : 'S/') + '.\n\n' +
+        'Aceptar = CONVERTIR todos los montos a ' + (nueva === 'USD' ? 'US$' : 'S/') + ' con el tipo de cambio ' + tc.toFixed(3) + '.\n' +
+        'Cancelar = solo cambiar la moneda, sin tocar los números (úsalo si los escribiste en la moneda equivocada).\n\n' +
+        'El monto exonerado de alcabala no cambia: siempre es en soles.');
+      if (convertir) {
+        fichaInputsEnMoneda().forEach(inp => {
+          if (!inp || isEmpty(inp.value)) return;
+          const v = parseNum(inp.value);
+          inp.value = formatAmt(nueva === 'USD' ? v / tc : v * tc);
+        });
+      }
+    }
+    fichaMonedaAnterior = nueva;
+    updateAll();
+    programarAutoguardadoFicha();
+  }
+  function onFichaTipoOperacionChange() {
+    // La alcabala la paga el comprador (LIBERA al comprar). En una cesión no
+    // hay transferencia del inmueble, así que por defecto no se paga — se
+    // puede volver a marcar a mano (p.ej. una cesión que termina en
+    // adjudicación del inmueble a nombre de LIBERA).
+    document.getElementById('fichaPagaAlcabala').checked = document.getElementById('fichaTipoOperacion').value !== 'Cesión';
+    updateAll();
+    programarAutoguardadoFicha();
   }
 
   function resetFichaForm() {
@@ -6269,6 +6498,11 @@
     document.getElementById('fichaEstado').value = 'Analizando';
     onFichaEstadoChange();
     document.getElementById('alcabalaExonerado').value = formatAmt(getAlcabalaExoneradoDefault());
+    document.getElementById('fichaMoneda').value = 'PEN';
+    fichaMonedaAnterior = 'PEN';
+    document.getElementById('fichaTipoCambio').value = '';
+    document.getElementById('fichaTipoOperacion').value = 'Compra directa';
+    document.getElementById('fichaPagaAlcabala').checked = true;
     clearRows('tb-compra'); clearRows('tb-gcompra'); clearRows('tb-gpost');
     document.getElementById('photoGrid').innerHTML = '';
     photoCounter = 0;
@@ -6334,6 +6568,14 @@
     // defecto); si la ficha es de antes de este cambio, se usa el de
     // referencia en vez del actual, ya que no sabemos con cuál se hizo.
     document.getElementById('alcabalaExonerado').value = formatAmt(!isEmpty(record.alcabala_exonerado) ? record.alcabala_exonerado : ALCABALA_EXONERADO_FALLBACK);
+    // Moneda / operación: las fichas de antes de dic-2026 no las traen →
+    // soles, compra directa, sí paga alcabala (exactamente como se calculaban).
+    document.getElementById('fichaMoneda').value = fichaMonedaDe(record);
+    fichaMonedaAnterior = fichaMonedaDe(record);
+    document.getElementById('fichaTipoCambio').value = record.moneda === 'USD' && Number(record.tipo_cambio) > 0 ? Number(record.tipo_cambio).toFixed(3) : '';
+    document.getElementById('fichaTipoOperacion').value = TIPO_OPERACION_OPTIONS.includes(record.tipo_operacion) ? record.tipo_operacion : 'Compra directa';
+    document.getElementById('fichaPagaAlcabala').checked = record.paga_alcabala !== false;
+    if (record.moneda === 'USD') cargarTCVigente().then(() => updateAll());
     document.getElementById('incluyeEstacionamiento').checked = !!record.incluye_estacionamiento;
     document.getElementById('valorEstacionamiento').value = !isEmpty(record.valor_estacionamiento) ? formatAmt(record.valor_estacionamiento) : '';
 
@@ -6581,7 +6823,13 @@
       precio_venta: parseNum(document.getElementById('precioVenta').value) || null,
       agente_qty: parseNum(document.getElementById('agenteQty').value) || null,
       impuesto_qty: parseNum(document.getElementById('impuestoQty').value) || null,
-      alcabala_exonerado: parseNum(document.getElementById('alcabalaExonerado').value) || null,
+      // Vacío = el de 10 UIT del año (así lo guardado coincide con lo que se ve).
+      alcabala_exonerado: isEmpty(document.getElementById('alcabalaExonerado').value) ? getAlcabalaExoneradoDefault() : parseNum(document.getElementById('alcabalaExonerado').value),
+      // Moneda y tipo de operación (dic 2026) — columnas nuevas de "fichas".
+      moneda: fichaMonedaActual(),
+      tipo_cambio: fichaMonedaActual() === 'USD' ? (fichaTCActual() || null) : null,
+      tipo_operacion: document.getElementById('fichaTipoOperacion').value,
+      paga_alcabala: document.getElementById('fichaPagaAlcabala').checked,
       incluye_estacionamiento: document.getElementById('incluyeEstacionamiento').checked,
       valor_estacionamiento: parseNum(document.getElementById('valorEstacionamiento').value) || null,
       gbancarios_qty: parseNum(document.getElementById('gbancariosQty').value) || null,
@@ -7063,7 +7311,7 @@
     { keys: ['gastos de remodelacion', 'gastos de remodelación'], canonical: 'Gastos de remodelación', target: { tbodyId: 'tb-gpost', sectionKey: 'gastos-post' } },
     { keys: ['precio de venta'], target: { field: 'precioVenta' } },
     { keys: ['agente inmobiliario'], target: { field: 'agenteQty' } },
-    { keys: ['impuesto a la renta'], target: { field: 'impuestoQty' } }
+    { keys: ['impuesto a la renta', 'impuesto a la ganancia'], target: { field: 'impuestoQty' } }
   ];
 
   function findLabelMatch(cellText) {
@@ -7073,6 +7321,15 @@
   }
 
   function importGridIntoForm(grid) {
+    // Dic 2026: los simuladores pueden estar en soles o en dólares. Los
+    // montos importados se toman tal cual, así que la ficha pasa a la moneda
+    // de la hoja (sin convertir nada).
+    const hojaEnUSD = confirm('¿Los montos de esta hoja están en DÓLARES (US$)?\n\nAceptar = US$ · Cancelar = S/ (soles)');
+    document.getElementById('fichaMoneda').value = hojaEnUSD ? 'USD' : 'PEN';
+    fichaMonedaAnterior = hojaEnUSD ? 'USD' : 'PEN';
+    if (hojaEnUSD && !(fichaTCActual() > 0)) {
+      cargarTCVigente().then(v => { if (v && !(fichaTCActual() > 0)) { document.getElementById('fichaTipoCambio').value = v.valor.toFixed(3); updateAll(); } });
+    }
     let matchedCount = 0;
     const itemsBySection = { 'tb-compra': [], 'tb-gcompra': [], 'tb-gpost': [] };
 
@@ -8005,6 +8262,12 @@
     if (op) {
       document.getElementById('distrito').value = op.distrito || '';
       document.getElementById('direccion').value = op.direccion || '';
+      // El tipo de operación de la oportunidad pasa a la ficha (y con él, si
+      // paga alcabala: una cesión no la paga).
+      if (TIPO_OPERACION_OPTIONS.includes(op.tipo_operacion)) {
+        document.getElementById('fichaTipoOperacion').value = op.tipo_operacion;
+        document.getElementById('fichaPagaAlcabala').checked = op.tipo_operacion !== 'Cesión';
+      }
       updateAll();
     }
     pendingOportunidadLink = oportunidadId;
