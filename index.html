@@ -780,6 +780,12 @@
   .cf-monto-input::-webkit-outer-spin-button, .cf-monto-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   .cf-est-input { width: 110px; font-family: Arial, sans-serif; font-size: 11px; padding: 4px 6px; border: 1px solid #D6DCE4; border-radius: 5px; text-align: right; }
 
+  .cf-socio-toggle { border: none; background: transparent; padding: 0; font: inherit; font-weight: bold; color: #0A2545; cursor: pointer; text-align: left; }
+  .cf-socio-toggle:hover { text-decoration: underline; }
+  .cf-socio-toggle .flecha { display: inline-block; width: 14px; color: #A88A2E; }
+  .cf-fin-table tr.cf-socio-det td { background: #FBF9F2; color: #5A6B80; }
+  .cf-fin-table tr.cf-socio-det td:first-child { padding-left: 24px; }
+
   .cf-backlink { font-size: 12px; color: #7A5A12; cursor: pointer; margin-bottom: 10px; display: inline-block; }
   .cf-backlink:hover { text-decoration: underline; }
   .cf-badge-linked { display: inline-flex; align-items: center; gap: 6px; background: #EEF3FB; color: #24507A; border: 1px solid #C7D7EC; border-radius: 6px; padding: 5px 10px; font-size: 10.5px; font-weight: bold; }
@@ -1406,6 +1412,7 @@
             </div>
           </div>
           <div class="cf-panel" id="cfFichaVinculadaPanel"></div>
+          <div class="cf-panel" id="cfResumenSociosPanel" style="display:none;"></div>
         </div>
       </div>
     </div>
@@ -3372,6 +3379,7 @@
       document.getElementById('cfSplitWarn').innerHTML = '';
       document.getElementById('cfRepartoTable').innerHTML = '';
       document.getElementById('cfFichaVinculadaPanel').innerHTML = '';
+      cfRenderResumenSocios(null);
       return;
     }
     const u = cfUtilidadProyecto(p);
@@ -3448,6 +3456,7 @@
     });
     if (!(p.gastos || []).length) gRows += '<tr><td colspan="6" style="color:#97A2B0; font-style:italic;">Sin gastos registrados todavía.</td></tr>';
     document.getElementById('cfGastosTable').innerHTML = gRows;
+    cfRenderResumenSocios(p);
 
     const total = cfSumReparto(p);
     let bar = '';
@@ -3492,6 +3501,59 @@
         '<button class="btn btn-outline cf-btn-sm" onclick="openFichaDesdeProyecto(\'' + p.ficha_id + '\', \'' + p.id + '\')">📄 Abrir ficha</button> <button class="btn btn-outline cf-btn-sm" onclick="cfTraerValoresDeFicha(\'' + p.id + '\')">📥 Traer valores de la Ficha</button> <button class="btn btn-outline cf-btn-sm" onclick="cfQuitarVinculoFicha(\'' + p.id + '\')">Quitar vínculo</button>'
       : '<h3>Sin Ficha vinculada</h3><p style="font-size:11.5px; color:#5A6B80; line-height:1.5;">Puedes vincularlo a una Ficha de Rentabilidad ya guardada.</p>' +
         '<button class="btn btn-gold cf-btn-sm" onclick="cfAbrirBuscarFicha(\'' + p.id + '\')">🔎 Buscar y vincular ficha</button>';
+  }
+
+  /* ---- Resumen por socio (dic 2026) ----
+   * SOLO LECTURA: suma la bitácora del proyecto abierto según quién pagó.
+   * No guarda nada ni interviene en la utilidad ni en el reparto. Agrupa por
+   * socio_id (no por nombre). "Compra del inmueble" usa las mismas categorías
+   * que la fila "Monto de compra total" de Estimado vs. Real. */
+  const cfResumenSociosAbiertos = new Set();
+  function cfResumenPorSocio(p) {
+    const porSocio = new Map();
+    ((p && p.gastos) || []).forEach(g => {
+      const id = g.socio_id || '';
+      if (!porSocio.has(id)) porSocio.set(id, { id, n: 0, compra: 0, otros: 0, total: 0, cats: new Map() });
+      const r = porSocio.get(id);
+      const monto = Number(g.monto) || 0;
+      const esCompra = CF_CATS_MONTO_COMPRA.includes(g.categoria);
+      const cat = g.categoria || 'Sin categoría';
+      r.n++; r.total += monto;
+      if (esCompra) r.compra += monto; else r.otros += monto;
+      const c = r.cats.get(cat) || { cat, esCompra, monto: 0 };
+      c.monto += monto; r.cats.set(cat, c);
+    });
+    return [...porSocio.values()].sort((a, b) => b.total - a.total);
+  }
+  function cfToggleResumenSocio(id) {
+    if (cfResumenSociosAbiertos.has(id)) cfResumenSociosAbiertos.delete(id); else cfResumenSociosAbiertos.add(id);
+    cfRenderResumenSocios(cfProyectos.find(x => x.id === cfCurrentProyectoId));
+    const btn = [...document.querySelectorAll('#cfResumenSociosPanel .cf-socio-toggle')].find(b => b.dataset.socio === id);
+    if (btn) btn.focus();
+  }
+  function cfRenderResumenSocios(p) {
+    const el = document.getElementById('cfResumenSociosPanel');
+    if (!el) return;
+    const lista = cfResumenPorSocio(p);
+    if (!lista.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
+    const suma = (k) => lista.reduce((s, r) => s + r[k], 0);
+    const total = suma('total');
+    const pct = (v) => (total ? (v / total * 100).toFixed(1) : '0.0') + '%';
+    const nGastos = (n) => n + (n === 1 ? ' gasto' : ' gastos');
+    let rows = '<tr><th>Socio</th><th>Compra del inmueble</th><th>Otros gastos</th><th>Total pagado</th><th>%</th></tr>';
+    lista.forEach(r => {
+      const abierto = cfResumenSociosAbiertos.has(r.id);
+      const s = cfSocios.find(x => x.id === r.id);
+      rows += '<tr><td><button type="button" class="cf-socio-toggle" aria-expanded="' + abierto + '" data-socio="' + escapeAttr(r.id) + '" onclick="cfToggleResumenSocio(this.dataset.socio)" title="Ver por categoría"><span class="flecha">' + (abierto ? '▾' : '▸') + '</span>' + escapeHtml(s ? s.nombre : 'Sin socio asignado') + '</button><span class="calc-tag" style="margin-left:14px;">' + nGastos(r.n) + '</span></td>' +
+        '<td>' + cfFmtN(r.compra) + '</td><td>' + cfFmtN(r.otros) + '</td><td><b>' + cfFmtN(r.total) + '</b></td><td>' + pct(r.total) + '</td></tr>';
+      if (abierto) [...r.cats.values()].sort((a, b) => b.monto - a.monto).forEach(c => {
+        rows += '<tr class="cf-socio-det"><td>' + escapeHtml(c.cat) + '</td><td>' + (c.esCompra ? cfFmtN(c.monto) : '') + '</td><td>' + (c.esCompra ? '' : cfFmtN(c.monto)) + '</td><td></td><td></td></tr>';
+      });
+    });
+    rows += '<tr class="total"><td>Total (' + nGastos(suma('n')) + ')</td><td>' + cfFmtN(suma('compra')) + '</td><td>' + cfFmtN(suma('otros')) + '</td><td>' + cfFmtN(total) + '</td><td>' + pct(total) + '</td></tr>';
+    el.innerHTML = '<h3>Resumen por socio <span style="font-size:10.5px; font-weight:normal; color:#5A6B80;">Montos en S/.</span></h3><table class="cf-fin-table">' + rows + '</table>' +
+      '<div class="cf-note" style="margin-top:12px; margin-bottom:0;">Suma lo que pagó cada socio según la bitácora. Haz clic en un socio para ver sus categorías.</div>';
+    el.style.display = '';
   }
 
   // Permite corregir las cifras "Estimado" (compra, gastos estimados, precio
