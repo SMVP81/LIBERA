@@ -786,6 +786,12 @@
   .cf-fin-table tr.cf-socio-det td { background: #FBF9F2; color: #5A6B80; }
   .cf-fin-table tr.cf-socio-det td:first-child { padding-left: 24px; }
 
+  .cf-reemb { margin-top: 18px; padding-top: 14px; border-top: 1px solid #E3D9B8; }
+  .cf-reemb-select { font-family: Arial, sans-serif; font-size: 11px; padding: 4px 6px; border: 1px solid #D6DCE4; border-radius: 5px; max-width: 170px; }
+  .cf-reemb-deuda { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: #FCEFD8; color: #6B4510; border-radius: 6px; padding: 8px 10px; margin: 8px 0; font-size: 12px; }
+  .cf-reemb-deuda .txt { flex: 1 1 180px; }
+  .cf-reemb-deuda.ok { background: #E1F0E5; color: #1E7A3D; }
+
   .cf-backlink { font-size: 12px; color: #7A5A12; cursor: pointer; margin-bottom: 10px; display: inline-block; }
   .cf-backlink:hover { text-decoration: underline; }
   .cf-badge-linked { display: inline-flex; align-items: center; gap: 6px; background: #EEF3FB; color: #24507A; border: 1px solid #C7D7EC; border-radius: 6px; padding: 5px 10px; font-size: 10.5px; font-weight: bold; }
@@ -3346,8 +3352,9 @@
     if (!p) return;
     const nGastos = (p.gastos || []).length;
     const nPrestamos = (p.prestamos || []).length;
+    const nReemb = cfReembDatos(p).pagos.length;
     const detalle = (nGastos || nPrestamos)
-      ? ' Se borran también su bitácora (' + nGastos + ' gasto' + (nGastos === 1 ? '' : 's') + ') y sus préstamos (' + nPrestamos + ').'
+      ? ' Se borran también su bitácora (' + nGastos + ' gasto' + (nGastos === 1 ? '' : 's') + ') y sus préstamos (' + nPrestamos + ').' + (nReemb ? ' También sus reembolsos (' + nReemb + ').' : '')
       : '';
     if (!confirm('¿Eliminar el proyecto "' + p.nombre + '"?' + detalle + ' Esta acción no se puede deshacer.')) return;
     try {
@@ -3552,8 +3559,196 @@
     });
     rows += '<tr class="total"><td>Total (' + nGastos(suma('n')) + ')</td><td>' + cfFmtN(suma('compra')) + '</td><td>' + cfFmtN(suma('otros')) + '</td><td>' + cfFmtN(total) + '</td><td>' + pct(total) + '</td></tr>';
     el.innerHTML = '<h3>Resumen por socio <span style="font-size:10.5px; font-weight:normal; color:#5A6B80;">Montos en S/.</span></h3><table class="cf-fin-table">' + rows + '</table>' +
-      '<div class="cf-note" style="margin-top:12px; margin-bottom:0;">Suma lo que pagó cada socio según la bitácora. Haz clic en un socio para ver sus categorías.</div>';
+      '<div class="cf-note" style="margin-top:12px; margin-bottom:0;">Suma lo que pagó cada socio según la bitácora. Haz clic en un socio para ver sus categorías.</div>' +
+      cfReembHtml(p, lista);
     el.style.display = '';
+  }
+
+  /* ---- Reembolsos entre socios (dic 2026) ----
+   * Un reembolso NO es un gasto: es plata que pasa de un socio a otro. Vive en
+   * su propia columna (proyectos_financieros.reembolsos) y no interviene en la
+   * utilidad, el reparto ni el "Real". Estructura:
+   *   { devuelve: { socio_id: id de quien le devuelve | 'nadie' },
+   *     pagos: [{ id, fecha, de, a, monto, operacion, saldado }] }
+   * Sin definir quién devuelve, no se muestra ninguna deuda. */
+  const cfReembAbiertos = new Set();
+  function cfReembDatos(p) {
+    const r = (p && p.reembolsos) || {};
+    return { devuelve: r.devuelve || {}, pagos: r.pagos || [] };
+  }
+  function cfReembCentavos(n) { return Math.round((Number(n) || 0) * 100); }
+  function cfReembPagado(p, sid) { // en centavos: lo que ya se le devolvió
+    return cfReembDatos(p).pagos.filter(x => x.a === sid).reduce((s, x) => s + cfReembCentavos(x.monto), 0);
+  }
+  function cfReembGastado(gastos, sid) { // en centavos: lo que ese socio pagó
+    return (gastos || []).filter(g => g.socio_id === sid).reduce((s, g) => s + cfReembCentavos(g.monto), 0);
+  }
+  function cfReembPendiente(p, sid) { // en soles; 0 si no hay a quién cobrarle
+    const d = cfReembDatos(p).devuelve[sid];
+    if (!d || d === 'nadie') return 0;
+    return Math.max(0, cfReembGastado(p.gastos, sid) - cfReembPagado(p, sid)) / 100;
+  }
+  // ¿Con esta nueva bitácora algún socio quedaría con más reembolsado que pagado?
+  function cfReembConflicto(p, gastosNuevos) {
+    const ids = [...new Set(cfReembDatos(p).pagos.map(x => x.a))];
+    return ids.find(sid => cfReembPagado(p, sid) > cfReembGastado(gastosNuevos, sid) &&
+      cfReembGastado(gastosNuevos, sid) < cfReembGastado(p.gastos, sid)) || null;
+  }
+  function cfReembAvisarConflicto(sid) {
+    alert('No se guardó el cambio: a ' + cfSocioNombre(sid) + ' ya se le reembolsó más de lo que quedaría como pagado por él.\n\nPrimero anula el reembolso (en "Reembolsos", a la derecha) y luego corrige el gasto.');
+  }
+  // Los reembolsos cubren los gastos del más antiguo al más reciente.
+  function cfReembCobertura(p, sid) {
+    let saldo = cfReembPagado(p, sid);
+    return (p.gastos || []).filter(g => g.socio_id === sid).slice()
+      .sort((a, b) => (a.fecha || '').localeCompare(b.fecha || ''))
+      .map(g => {
+        const monto = cfReembCentavos(g.monto);
+        const cubierto = Math.max(0, Math.min(monto, saldo));
+        saldo -= cubierto;
+        return { g, falta: (monto - cubierto) / 100, estado: cubierto >= monto ? 'ok' : cubierto > 0 ? 'parcial' : 'pendiente' };
+      });
+  }
+  function cfReembHtml(p, lista) {
+    const datos = cfReembDatos(p);
+    const conSocio = lista.filter(r => r.id);
+    if (!conSocio.length) return '';
+    let deudas = '';
+    let rows = '<tr><th>Socio</th><th>¿Quién le devuelve?</th><th>Reembolsado</th><th>Pendiente</th></tr>';
+    conSocio.forEach(r => {
+      const d = datos.devuelve[r.id] || '';
+      const activo = d && d !== 'nadie';
+      const pend = cfReembPendiente(p, r.id);
+      const pagado = cfReembPagado(p, r.id) / 100;
+      const abierto = activo && cfReembAbiertos.has(r.id);
+      const sid = escapeAttr(r.id);
+      const opts = '<option value="">Sin definir</option><option value="nadie"' + (d === 'nadie' ? ' selected' : '') + '>Nadie, es su inversión</option>' +
+        cfSocios.filter(s => s.id !== r.id).map(s => '<option value="' + escapeAttr(s.id) + '"' + (d === s.id ? ' selected' : '') + '>' + escapeHtml(s.nombre) + '</option>').join('');
+      const nombre = escapeHtml(cfSocioNombre(r.id));
+      rows += '<tr><td>' + (activo
+          ? '<button type="button" class="cf-socio-toggle" aria-expanded="' + abierto + '" data-reemb="' + sid + '" onclick="cfToggleReemb(this.dataset.reemb)" title="Ver qué gastos ya están cubiertos"><span class="flecha">' + (abierto ? '▾' : '▸') + '</span>' + nombre + '</button>'
+          : '<span style="padding-left:14px;">' + nombre + '</span>') + '</td>' +
+        '<td><select class="cf-reemb-select" data-socio="' + sid + '" aria-label="Quién le devuelve a ' + escapeAttr(cfSocioNombre(r.id)) + '" onchange="cfReembCambiarDeudor(this.dataset.socio, this.value)">' + opts + '</select></td>' +
+        '<td>' + (activo ? cfFmtN(pagado) : '—') + '</td><td>' + (activo ? '<b>' + cfFmtN(pend) + '</b>' : '—') + '</td></tr>';
+      if (abierto) cfReembCobertura(p, r.id).forEach(c => {
+        rows += '<tr class="cf-socio-det"><td colspan="2">' + escapeHtml((c.g.fecha || '') + ' · ' + (c.g.concepto || c.g.categoria || '') + ' · ' + cfFmt2(c.g.monto)) + '</td><td>' + cfFmtN((Number(c.g.monto) || 0) - c.falta) + '</td><td>' +
+          (c.estado === 'ok' ? '<span class="cf-pill ok">Devuelto</span>' : c.estado === 'parcial' ? '<span class="cf-pill warn">Faltan ' + cfFmtN(c.falta) + '</span>' : '<span class="cf-pill muted">Pendiente</span>') + '</td></tr>';
+      });
+      if (activo) deudas += pend > 0
+        ? '<div class="cf-reemb-deuda"><span class="txt">' + escapeHtml(cfSocioNombre(d)) + ' le debe a ' + nombre + ': <b>' + cfFmt2(pend) + '</b></span>' +
+          '<button class="btn btn-gold cf-btn-sm" data-socio="' + sid + '" onclick="cfAbrirReembolso(this.dataset.socio)">+ Registrar reembolso</button>' +
+          '<button class="btn btn-outline cf-btn-sm" data-socio="' + sid + '" onclick="cfReembSaldado(this.dataset.socio)" title="Para deudas que ya se pagaron antes de usar este registro">Ya está saldado</button></div>'
+        : '<div class="cf-reemb-deuda ok"><span class="txt">✓ A ' + nombre + ' ya se le devolvió todo</span></div>';
+    });
+    let hist = '';
+    if (datos.pagos.length) {
+      hist = '<table class="cf-fin-table" style="margin-top:12px;"><tr><th>Reembolsos registrados</th><th>N.º operación</th><th>Monto</th><th></th></tr>' +
+        datos.pagos.slice().sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')).map(x =>
+          '<tr><td>' + escapeHtml(x.fecha || '') + '<span class="calc-tag">' + escapeHtml(cfSocioNombre(x.de)) + ' → ' + escapeHtml(cfSocioNombre(x.a)) + '</span></td>' +
+          '<td>' + (x.saldado ? '<span class="cf-pill muted">Saldado antes</span>' : escapeHtml(x.operacion || '—')) + '</td><td>' + cfFmtN(x.monto) + '</td>' +
+          '<td><button class="cf-rm-btn" data-pago="' + escapeAttr(x.id) + '" onclick="cfAnularReembolso(this.dataset.pago)" title="Anular reembolso">×</button></td></tr>').join('') + '</table>';
+    }
+    return '<div class="cf-reemb"><h3>Reembolsos</h3>' + deudas + '<table class="cf-fin-table">' + rows + '</table>' + hist +
+      '<div class="cf-note" style="margin-top:12px; margin-bottom:0;">Un reembolso no es un gasto: no cambia la utilidad ni el reparto. Cubre primero los gastos más antiguos.</div></div>';
+  }
+  function cfToggleReemb(id) {
+    if (cfReembAbiertos.has(id)) cfReembAbiertos.delete(id); else cfReembAbiertos.add(id);
+    cfRenderResumenSocios(cfProyectos.find(x => x.id === cfCurrentProyectoId));
+    const btn = [...document.querySelectorAll('#cfResumenSociosPanel [data-reemb]')].find(b => b.dataset.reemb === id);
+    if (btn) btn.focus();
+  }
+  // Guarda releyendo antes el proyecto en la base, para no pisar un reembolso
+  // que el otro socio haya registrado mientras tanto en su propia pantalla.
+  // cambio(datos, proyecto) modifica datos, o devuelve un texto si no procede.
+  let cfReembGuardando = false;
+  async function cfReembGuardar(pid, cambio, okMsg) {
+    if (cfReembGuardando) return false;
+    cfReembGuardando = true;
+    let ok = false;
+    try {
+      const fresco = (await db.listProyectosFinancieros()).find(x => x.id === pid);
+      if (!fresco) throw new Error('El proyecto ya no existe');
+      const idx = cfProyectos.findIndex(x => x.id === pid);
+      if (idx !== -1) cfProyectos[idx] = { ...cfProyectos[idx], ...fresco };
+      const act = cfReembDatos(fresco);
+      const datos = { devuelve: { ...act.devuelve }, pagos: act.pagos.slice() };
+      const problema = cambio(datos, fresco);
+      if (problema) alert(problema);
+      else { await cfPersistProyecto(pid, { reembolsos: datos }); ok = true; showToast(okMsg); }
+    } catch (err) {
+      console.error(err);
+      showToast('No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.');
+    }
+    cfReembGuardando = false;
+    cfRenderDetalle();
+    return ok;
+  }
+  function cfReembCambiarDeudor(sid, valor) {
+    return cfReembGuardar(cfCurrentProyectoId, (datos) => {
+      if ((!valor || valor === 'nadie') && datos.pagos.some(x => x.a === sid)) return 'A ' + cfSocioNombre(sid) + ' ya se le registraron reembolsos en este proyecto. Anúlalos primero si quieres quitar la devolución.';
+      if (valor) datos.devuelve[sid] = valor; else delete datos.devuelve[sid];
+    }, 'Guardado ✓');
+  }
+  function cfReembSaldado(sid) {
+    const p = cfProyectos.find(x => x.id === cfCurrentProyectoId);
+    if (!p) return;
+    const visto = cfReembPendiente(p, sid);
+    if (!confirm('¿Confirmas que a ' + cfSocioNombre(sid) + ' ya se le devolvieron los ' + cfFmt2(visto) + ' pendientes? Quedará como saldado y lo podrás anular después.')) return;
+    return cfReembGuardar(p.id, (datos, fresco) => {
+      const pend = cfReembPendiente(fresco, sid);
+      if (cfReembCentavos(pend) !== cfReembCentavos(visto) || !pend) return 'El monto pendiente cambió mientras tanto. Ya se actualizó en pantalla: revísalo y vuelve a intentarlo.';
+      datos.pagos.push({ id: cfUid('r'), fecha: cfHoyLocal(), de: datos.devuelve[sid], a: sid, monto: pend, operacion: '', saldado: true });
+    }, 'Marcado como saldado ✓');
+  }
+  function cfAnularReembolso(rid) {
+    const p = cfProyectos.find(x => x.id === cfCurrentProyectoId);
+    const r = p && cfReembDatos(p).pagos.find(x => x.id === rid);
+    if (!r) return;
+    if (!confirm('¿Anular este reembolso de ' + cfFmt2(r.monto) + '? Ese monto volverá a quedar pendiente.')) return;
+    return cfReembGuardar(p.id, (datos) => { datos.pagos = datos.pagos.filter(x => x.id !== rid); }, 'Reembolso anulado');
+  }
+  function cfHoyLocal() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function cfAbrirReembolso(sid) {
+    const p = cfProyectos.find(x => x.id === cfCurrentProyectoId);
+    if (!p) return;
+    const deudor = cfReembDatos(p).devuelve[sid];
+    const pend = cfReembPendiente(p, sid);
+    const overlay = document.createElement('div');
+    overlay.className = 'pipeline-modal-overlay';
+    overlay.id = 'cfReembModalOverlay';
+    overlay.onclick = (e) => { if (e.target === overlay) cfCerrarReembolso(); };
+    const modal = document.createElement('div');
+    modal.className = 'pipeline-modal';
+    modal.innerHTML = '<h3>Reembolso a ' + escapeHtml(cfSocioNombre(sid)) + '</h3>' +
+      '<div class="cf-note">Pendiente: <b>' + cfFmt2(pend) + '</b>. Para devolver solo una parte, cambia el monto.</div>' +
+      '<div class="field-row"><div class="field"><label>Fecha</label><input type="date" id="cfReembFecha" value="' + cfHoyLocal() + '" /></div>' +
+      '<div class="field"><label>Quién paga</label><select id="cfReembDe">' + cfSocios.filter(s => s.id !== sid).map(s => '<option value="' + escapeAttr(s.id) + '"' + (s.id === deudor ? ' selected' : '') + '>' + escapeHtml(s.nombre) + '</option>').join('') + '</select></div></div>' +
+      '<div class="field"><label>Monto (S/.)</label><input type="text" inputmode="decimal" id="cfReembMonto" value="' + formatAmt(pend) + '" /></div>' +
+      '<div class="field"><label>N.º de operación (opcional)</label><input type="text" id="cfReembOperacion" placeholder="ej. 00123456" /></div>' +
+      '<div class="modal-actions"><button class="btn btn-outline" onclick="cfCerrarReembolso()">Cancelar</button><button class="btn btn-gold" data-socio="' + escapeAttr(sid) + '" onclick="cfGuardarReembolso(this.dataset.socio)">Guardar reembolso</button></div>';
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+  }
+  function cfCerrarReembolso() {
+    const overlay = document.getElementById('cfReembModalOverlay');
+    if (overlay) overlay.remove();
+  }
+  async function cfGuardarReembolso(sid) {
+    const monto = cfReembCentavos(parseNum(document.getElementById('cfReembMonto').value)) / 100;
+    const fecha = document.getElementById('cfReembFecha').value;
+    const de = document.getElementById('cfReembDe').value;
+    const operacion = document.getElementById('cfReembOperacion').value.trim();
+    if (!(monto > 0)) { showToast('Pon un monto mayor a cero'); return; }
+    if (!fecha) { showToast('Falta la fecha'); return; }
+    const ok = await cfReembGuardar(cfCurrentProyectoId, (datos, fresco) => {
+      const pend = cfReembPendiente(fresco, sid);
+      if (cfReembCentavos(monto) > cfReembCentavos(pend)) return 'El monto supera lo pendiente (' + cfFmt2(pend) + ').';
+      datos.pagos.push({ id: cfUid('r'), fecha, de, a: sid, monto, operacion });
+    }, 'Reembolso registrado ✓');
+    if (ok) cfCerrarReembolso();
   }
 
   // Permite corregir las cifras "Estimado" (compra, gastos estimados, precio
@@ -3718,6 +3913,8 @@
     if (!p) return;
     if (!confirm('¿Eliminar este gasto? Esta acción no se puede deshacer.')) return;
     const gastos = (p.gastos || []).filter(g => g.id !== gid);
+    const conflicto = cfReembConflicto(p, gastos);
+    if (conflicto) { cfReembAvisarConflicto(conflicto); return; }
     p.gastos = gastos;
     try {
       await cfPersistProyecto(p.id, { gastos });
@@ -3996,6 +4193,8 @@
     const gastos = wasEditing
       ? (p.gastos || []).map(g => g.id === wasEditing ? { ...g, ...record } : g)
       : [...(p.gastos || []), { id: cfUid('g'), ...record }];
+    const conflicto = cfReembConflicto(p, gastos);
+    if (conflicto) { cfReembAvisarConflicto(conflicto); return; }
     p.gastos = gastos;
     try {
       await cfPersistProyecto(p.id, { gastos });
