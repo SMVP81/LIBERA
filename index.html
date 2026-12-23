@@ -2420,6 +2420,10 @@
    * NAVEGACIÓN
    * ==================================================================== */
   let currentFichaId = null;
+  // Cambia cada vez que el formulario se vacía para abrir o crear otra ficha.
+  // Un guardado que termina tarde compara este número para no asignarle su id
+  // a la ficha que ahora está en pantalla (la sobrescribiría).
+  let fichaSesion = 0;
 
   // Cuando se abre una Ficha de Rentabilidad DESDE el Detalle de un proyecto
   // en Control Financiero, guardamos aquí a qué proyecto volver — así el
@@ -6483,7 +6487,8 @@
     // este valor DESPUÉS de llamar a newFicha() (que pasa por aquí), así que el
     // flujo correcto de "crear ficha desde una oportunidad" no se ve afectado.
     pendingOportunidadLink = null;
-    ['tipoInmueble','distrito','metraje','direccion','linkUbicacion','precioVenta','agenteQty','impuestoQty','gbancariosQty','valorEstacionamiento','areaOcupadaInmueble','dormitoriosInmueble','banosInmueble','antiguedadInmueble','pisoInmueble','estacionamientosInmueble'].forEach(id => {
+    fichaSesion++; // el formulario pasa a otra ficha (ver fichaSesion)
+    ['tipoInmueble','distrito','metraje','direccion','linkUbicacion','propietarioNombre','precioVenta','agenteQty','impuestoQty','gbancariosQty','valorEstacionamiento','areaOcupadaInmueble','dormitoriosInmueble','banosInmueble','antiguedadInmueble','pisoInmueble','estacionamientosInmueble'].forEach(id => {
       document.getElementById(id).value = '';
     });
     document.getElementById('ascensorInmueble').value = '';
@@ -6721,8 +6726,10 @@
     // se cancela solo, en vez de guardar los datos de una ficha distinta
     // bajo el id que corresponde a otra.
     const fichaIdAlProgramar = currentFichaId;
+    const sesionAlProgramar = fichaSesion;
     clearTimeout(fichaAutosaveTimer);
     fichaAutosaveTimer = setTimeout(() => {
+      if (fichaSesion !== sesionAlProgramar) return;
       if (currentFichaId !== fichaIdAlProgramar) return;
       saveCurrentFicha({ manual: false });
     }, 2500);
@@ -6765,26 +6772,10 @@
     if (fichaGuardando) return;
     const esNueva = !currentFichaId;
     const triangIdValue = (document.getElementById('triangId').value || '').trim();
-    // Evita códigos duplicados: si ya existe OTRA ficha con este mismo
-    // código, se bloquea el guardado y se avisa cuál es, en vez de dejar
-    // que se guarden dos fichas con el mismo código (lo que rompe el orden
-    // por código y puede confundir el "AÑO-MM-NNNN"). Si la verificación
-    // misma falla (p.ej. problema de red), no se bloquea por eso — se
-    // continúa igual, como con cualquier otro chequeo no crítico. En
-    // autoguardado no se interrumpe con un aviso emergente — se avisa en el
-    // texto chico junto al botón y se reintenta solo en el próximo cambio.
-    if (triangIdValue) {
-      try {
-        const existente = await db.findFichaByTriangId(triangIdValue);
-        if (existente && existente.id !== currentFichaId) {
-          const msg = 'Ese código (' + triangIdValue + ') ya lo usa otra ficha' + (existente.direccion ? ': ' + existente.direccion : '') + '. Cámbialo antes de guardar.';
-          if (manual) showToast(msg); else fichaAutosaveSetStatus('⚠ Código duplicado — no se pudo autoguardar');
-          return;
-        }
-      } catch (err) {
-        console.error(err);
-      }
-    }
+    // Se fijan antes de cualquier espera: si mientras se guarda se abre otra
+    // ficha, este guardado sigue siendo solo de la ficha donde empezó.
+    const sesionAlGuardar = fichaSesion;
+    const oportunidadPorEnlazar = pendingOportunidadLink;
     const record = {
       id: currentFichaId,
       module: 'rentabilidad',
@@ -6862,9 +6853,30 @@
     fichaGuardando = true;
     if (!manual) fichaAutosaveSetStatus('Guardando...');
     try {
+      // Evita códigos duplicados: si ya existe OTRA ficha con este mismo
+      // código, se bloquea el guardado y se avisa cuál es, en vez de dejar
+      // que se guarden dos fichas con el mismo código (lo que rompe el orden
+      // por código y puede confundir el "AÑO-MM-NNNN"). Si la verificación
+      // misma falla (p.ej. problema de red), no se bloquea por eso — se
+      // continúa igual, como con cualquier otro chequeo no crítico. En
+      // autoguardado no se interrumpe con un aviso emergente — se avisa en el
+      // texto chico junto al botón y se reintenta solo en el próximo cambio.
+      if (triangIdValue) {
+        try {
+          const existente = await db.findFichaByTriangId(triangIdValue);
+          if (existente && existente.id !== record.id) {
+            const msg = 'Ese código (' + triangIdValue + ') ya lo usa otra ficha' + (existente.direccion ? ': ' + existente.direccion : '') + '. Cámbialo antes de guardar.';
+            if (manual) showToast(msg); else fichaAutosaveSetStatus('⚠ Código duplicado — no se pudo autoguardar');
+            return;
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      }
       const saved = await db.saveFicha(record);
-      currentFichaId = saved.id;
-      if (esNueva) cargarSeguimientoFicha(); // ya tiene id: se habilita el seguimiento
+      const sigueEnPantalla = fichaSesion === sesionAlGuardar;
+      if (sigueEnPantalla) currentFichaId = saved.id;
+      if (esNueva && sigueEnPantalla) cargarSeguimientoFicha(); // ya tiene id: se habilita el seguimiento
       if (esNueva) {
         // Ficha nueva: se inserta en su posición numérica correcta según su
         // código, comparándola contra las demás fichas ya cargadas — no
@@ -6893,14 +6905,14 @@
       }
       await cfAutoSyncEstimadoDesdeFicha(saved.id, record);
       if (!manual) {
-        fichaAutosaveSetStatus('Guardado automáticamente ✓ ' + new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }));
+        if (fichaSesion === sesionAlGuardar) fichaAutosaveSetStatus('Guardado automáticamente ✓ ' + new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }));
         return;
       }
       // Si esta ficha se creó desde una tarjeta del módulo de Seguimiento
       // (ver createFichaFromOportunidad), la enlazamos ahora que ya tiene id.
-      if (pendingOportunidadLink) {
-        const linkedId = pendingOportunidadLink;
-        pendingOportunidadLink = null;
+      if (oportunidadPorEnlazar) {
+        const linkedId = oportunidadPorEnlazar;
+        if (pendingOportunidadLink === linkedId) pendingOportunidadLink = null;
         try {
           await db.saveOportunidad({ id: linkedId, ficha_id: saved.id });
           showToast('Ficha guardada y enlazada a la oportunidad ✓');
