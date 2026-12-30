@@ -800,6 +800,54 @@
   .cf-grid2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; align-items: start; }
   .cf-avatar { width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg,#0A2545,#1C3F66); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: bold; margin-right: 7px; vertical-align: middle; }
   .cf-btn-sm { padding: 6px 11px; font-size: 11px; }
+
+  /* ---- Informe en PDF para socios e inversionistas (dic 2026) ---- */
+  .pipeline-modal.inf-modal { max-width: 720px; }
+  .inf-modal .field select, .inf-modal .field input[type="text"] { width: 100%; box-sizing: border-box; }
+  /* En celular el Detalle es más ancho que la pantalla: la ventana se ciñe a lo visible. */
+  @media (max-width: 900px) { #cfInformeOverlay { right: auto; width: 100vw; box-sizing: border-box; padding: 10px; } }
+  .inf-check { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; line-height: 1.4; color: #0A2545; margin: 10px 0; cursor: pointer; }
+  .inf-check input { margin-top: 2px; flex-shrink: 0; }
+  .inf-aviso { background: #FBEAEA; border: 1px solid #E3B0AC; color: #8A2F27; border-radius: 8px; padding: 9px 13px; font-size: 12px; line-height: 1.45; margin: 10px 0; }
+  .inf-aviso ul { margin: 4px 0 0; padding-left: 18px; }
+  .inf-preview { background: #E4E8EE; border-radius: 8px; padding: 10px; max-height: 46vh; overflow: auto; }
+  .inf-preview .inf-hoja-wrap { overflow: hidden; margin: 0 auto 10px; box-shadow: 0 1px 5px rgba(0,0,0,0.25); }
+  .inf-preview .inf-hoja { transform-origin: 0 0; }
+  .inf-modal .modal-actions { flex-wrap: wrap; }
+  .inf-host { position: fixed; left: 0; top: 0; width: 794px; z-index: -1; }
+  .inf-hoja { width: 794px; height: 1123px; box-sizing: border-box; background: #fff; padding: 38px 46px 30px; font: 14px/1.4 Arial, sans-serif; color: #1D2B3D; display: flex; flex-direction: column; text-align: left; }
+  .inf-hoja * { box-sizing: border-box; }
+  .inf-hoja .inf-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #C9A227; padding-bottom: 12px; flex-shrink: 0; }
+  .inf-hoja .inf-head img { height: 58px; width: auto; }
+  .inf-hoja .inf-head div { text-align: right; font-size: 12px; color: #56657A; }
+  .inf-hoja .inf-head b { display: block; font-size: 16px; color: #0A2545; }
+  .inf-hoja .inf-body { flex: 1; min-height: 0; overflow: hidden; }
+  .inf-hoja .inf-foot { flex-shrink: 0; border-top: 1px solid #D5DBE3; padding-top: 9px; font-size: 11px; color: #56657A; display: flex; justify-content: space-between; gap: 20px; }
+  .inf-hoja .inf-tit { font-size: 23px; font-weight: bold; color: #0A2545; padding-top: 18px; line-height: 1.25; }
+  .inf-hoja .inf-sub { color: #56657A; font-size: 13.5px; padding-top: 4px; }
+  .inf-hoja .inf-kpis { display: flex; gap: 12px; padding-top: 16px; }
+  .inf-hoja .inf-kpis div { flex: 1; background: #F3F5F8; border-radius: 8px; padding: 12px 14px; font-size: 12px; color: #56657A; }
+  .inf-hoja .inf-kpis b { display: block; font-size: 20px; color: #0A2545; white-space: nowrap; margin-top: 2px; }
+  .inf-hoja .inf-kpis .oro { background: #0A2545; color: #D5DDE8; }
+  .inf-hoja .inf-kpis .oro b { color: #F0D480; }
+  .inf-hoja .inf-sec { padding-top: 16px; }
+  .inf-hoja .inf-sec h4 { margin: 0 0 5px; font-size: 15.5px; color: #0A2545; }
+  .inf-hoja table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .inf-hoja td, .inf-hoja th { padding: 5px 5px; border: 0; border-bottom: 1px solid #E3E8EE; text-align: right; vertical-align: top; background: none; color: #1D2B3D; }
+  .inf-hoja td.n { white-space: nowrap; }
+  .inf-hoja td.l, .inf-hoja th.l { text-align: left; overflow-wrap: anywhere; }
+  .inf-hoja th { font-size: 12px; color: #56657A; font-weight: bold; }
+  .inf-hoja tr.tot td { font-weight: bold; color: #0A2545; border-top: 2px solid #0A2545; }
+  .inf-hoja tr.det td { font-size: 12.5px; color: #44546A; }
+  .inf-hoja tr.det td.l:first-child { padding-left: 18px; }
+  .inf-hoja .inf-bit table { font-size: 11.5px; }
+  .inf-hoja .inf-bit td, .inf-hoja .inf-bit th { padding: 4px 5px; }
+  .inf-hoja .inf-bit table { table-layout: fixed; }
+  .inf-hoja .inf-bit th:nth-child(1) { width: 11%; }
+  .inf-hoja .inf-bit th:nth-child(2) { width: 17%; }
+  .inf-hoja .inf-bit th:nth-child(3) { width: 24%; }
+  .inf-hoja .inf-bit th:nth-child(5) { width: 13%; }
+  .inf-hoja .inf-nota { font-size: 12px; color: #56657A; padding-top: 7px; }
   @media (max-width: 900px) {
     .cf-grid2 { grid-template-columns: 1fr; }
     table.cf-table td.drag-handle { display: none; }
@@ -3409,7 +3457,8 @@
         ? '<label style="font-size:11px; color:#5A6B80; margin-left:8px;">Fecha de venta</label><input type="date" value="' + (p.fecha_venta || '') + '" onchange="cfCambiarFechaVenta(\'' + p.id + '\', this.value)" />'
         : '') +
       '<label style="font-size:11px; color:#5A6B80; margin-left:8px;">Fecha de compra</label><input type="date" id="cfDetalleFechaCompra" value="' + (p.fecha_compra || '') + '" onchange="cfCambiarFechaCompra(\'' + p.id + '\', this.value)" />' +
-      '<label style="font-size:11px; color:#5A6B80; margin-left:8px;">Titular del inmueble</label><select id="cfDetalleTitularSelect" onchange="cfCambiarTitular(\'' + p.id + '\', this.value)">' + titularOpts + '</select>';
+      '<label style="font-size:11px; color:#5A6B80; margin-left:8px;">Titular del inmueble</label><select id="cfDetalleTitularSelect" onchange="cfCambiarTitular(\'' + p.id + '\', this.value)">' + titularOpts + '</select>' +
+      '<button class="btn btn-gold cf-btn-sm" style="margin-left:8px;" onclick="cfAbrirInforme()">📲 Enviar informe en PDF</button>';
 
     // Samuel pidió quitar la columna "Variación" (no la usaba) — row()/estRow()
     // ya no reciben ni pintan esa celda. También pidió que "Precio de venta"
@@ -3754,6 +3803,443 @@
   // Permite corregir las cifras "Estimado" (compra, gastos estimados, precio
   // de venta, % de agente/impuesto) después de creado el proyecto — antes
   // solo se podían fijar una vez, al crearlo, y quedaban fijas para siempre.
+  /* ======================================================================
+   * INFORME EN PDF PARA SOCIOS E INVERSIONISTAS (dic 2026)
+   * SOLO LECTURA: arma el informe con las mismas funciones que pintan el
+   * Detalle (cfUtilidadProyecto, cfInteresPrestamo, cfReemb…). No guarda
+   * nada: lo que se elige en la ventana vale solo para ese PDF.
+   *  - Socios: todo el proyecto, con bitácora, reparto y reembolsos.
+   *  - Inversionista: solo su cuenta. La tabla de resultados aparece
+   *    únicamente si participa de la utilidad.
+   * Las hojas A4 se arman una por una (la bitácora puede ser larga y un
+   * iPhone no puede capturar una sola imagen tan alta).
+   * ==================================================================== */
+  let cfInf = null; // { pid, tipo, prestamoId, nombre, capital, repIdx, pagos, confirmado, blob, gen }
+
+  function infR2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+  function infFechaOk(f) { return /^(19|20)\d\d-\d\d-\d\d/.test(f || ''); }
+  function infFecha(f) { return infFechaOk(f) ? f.slice(8, 10) + '/' + f.slice(5, 7) + '/' + f.slice(0, 4) : '—'; }
+  function infNorm(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase(); }
+
+  function infPrestamo(p) { return (p.prestamos || []).find(x => x.id === cfInf.prestamoId) || null; }
+
+  function infAvisos(p) {
+    const a = [];
+    const hoy = cfHoyLocal();
+    const vendido = p.estado === 'Vendido';
+    if (!infFechaOk(p.fecha_compra)) a.push('Falta la fecha de compra o está mal escrita.');
+    if (vendido && !infFechaOk(p.fecha_venta)) a.push('Falta la fecha de venta o está mal escrita.');
+    if (vendido && infFechaOk(p.fecha_venta) && p.fecha_venta > hoy) a.push('La fecha de venta (' + infFecha(p.fecha_venta) + ') todavía no llega.');
+    if (infFechaOk(p.fecha_compra) && infFechaOk(p.fecha_venta) && vendido && p.fecha_venta < p.fecha_compra) a.push('La fecha de venta es anterior a la de compra.');
+    const prestamos = cfInf.tipo === 'socios' ? (p.prestamos || []) : [infPrestamo(p)].filter(Boolean);
+    prestamos.forEach(pr => {
+      const n = pr.prestamistas || 'sin nombre';
+      if (!infFechaOk(pr.fecha)) a.push('Préstamo de ' + n + ': la fecha de inicio está mal escrita.');
+      else if (vendido && infFechaOk(p.fecha_venta) && pr.fecha > p.fecha_venta) a.push('Préstamo de ' + n + ': empieza (' + infFecha(pr.fecha) + ') después de la venta.');
+      (pr.pagos || []).forEach(x => {
+        if (!infFechaOk(x.fecha)) a.push('Préstamo de ' + n + ': un pago de ' + cfFmt2(x.monto) + ' tiene la fecha mal escrita.');
+        else if (infFechaOk(pr.fecha) && x.fecha < pr.fecha) a.push('Préstamo de ' + n + ': hay un pago (' + infFecha(x.fecha) + ') anterior al préstamo.');
+      });
+    });
+    if (vendido && infMuestraResultado() && cfSumReparto(p) !== 100) a.push('El reparto de utilidad suma ' + cfSumReparto(p) + '%, no 100%.');
+    if (vendido && infMuestraResultado() && cfUtilidadProyecto(p).utilidadNeta < 0) a.push('La utilidad neta es negativa: revisa si la pérdida también se reparte.');
+    if (cfInf.tipo === 'inversionista') {
+      const pr = infPrestamo(p);
+      if (pr && infCapital(pr) > Number(pr.monto)) a.push('El capital de esta persona es mayor que el préstamo completo.');
+      if (!pr && cfInf.repIdx === '') a.push('Elige su préstamo o su participación en la utilidad.');
+    }
+    return a;
+  }
+
+  function infMuestraResultado() { return cfInf.tipo === 'socios' || cfInf.repIdx !== ''; }
+  function infCapital(pr) { return cfInf.capital === null ? Number(pr.monto) || 0 : cfInf.capital; }
+
+  /* ---- piezas de HTML del informe ---- */
+  // La primera celda va a la izquierda; con "izq" se indica cuántas.
+  function infTr(celdas, cls, izq) {
+    return '<tr' + (cls ? ' class="' + cls + '"' : '') + '>' + celdas.map((c, i) => '<td class="' + (i < (izq || 1) ? 'l' : 'n') + '">' + c + '</td>').join('') + '</tr>';
+  }
+  function infTh(celdas, izq) {
+    return '<tr>' + celdas.map((c, i) => '<th' + (i < (izq || 1) ? ' class="l"' : '') + '>' + c + '</th>').join('') + '</tr>';
+  }
+  function infSec(titulo, th, filas, cls) {
+    return '<div class="inf-sec' + (cls ? ' ' + cls : '') + '"><h4>' + titulo + '</h4><table>' + (th ? '<thead>' + th + '</thead>' : '') + '<tbody>' + filas + '</tbody></table></div>';
+  }
+  function infKpis(lista) {
+    return '<div class="inf-kpis">' + lista.map((k, i) => '<div' + (i === lista.length - 1 ? ' class="oro"' : '') + '>' + k[0] + '<b>S/ ' + cfFmtN(k[1]) + '</b></div>').join('') + '</div>';
+  }
+
+  function infEstimados(p) {
+    const venta = Number(p.est_precio_venta) || 0;
+    const compra = Number(p.est_compra) || 0, gc = Number(p.est_gastos_compra) || 0, gp = Number(p.est_gastos_post) || 0;
+    const agente = venta * ((Number(p.est_agente_pct) || 0) / 100);
+    const impuesto = calcularImpuestoGanancia(venta, compra, Number(p.est_impuesto_pct) || 0);
+    return { venta, compra, gc, gp, vta: compra + gc + gp, agente, impuesto, antes: venta - agente - impuesto - compra - gc - gp };
+  }
+
+  function infTablaResultado(p, num) {
+    const e = infEstimados(p), u = cfUtilidadProyecto(p);
+    const vendido = p.estado === 'Vendido';
+    const neg = v => cfFmtN(v ? -v : 0);
+    const pct = v => (Number(v) ? ' (' + Number(v) + '%)' : '');
+    const real = v => vendido ? v : '';
+    let f = infTr(['Precio de venta', cfFmtN(e.venta), real(cfFmtN(e.venta))]) +
+      infTr(['Compra del inmueble', neg(e.compra), neg(u.compraReal)]) +
+      infTr(['Gastos de la compra', neg(e.gc), neg(u.gCompraReal)]) +
+      infTr(['Gastos posteriores', neg(e.gp), neg(u.gPostReal)]) +
+      infTr(['Agente inmobiliario' + pct(p.est_agente_pct), neg(e.agente), real(neg(u.agenteReal))]) +
+      infTr(['Impuesto a la ganancia de capital', neg(e.impuesto), vendido || u.impuestoReal ? neg(u.impuestoReal) : '']) +
+      infTr(['Utilidad antes de intereses', cfFmtN(e.antes), real(cfFmtN(u.utilidadNeta + u.interesesReal))], 'tot') +
+      infTr([vendido ? 'Intereses de préstamos' : 'Intereses a la fecha', '', neg(u.interesesReal)]);
+    if (vendido) f += infTr(['Utilidad neta', '', cfFmtN(u.utilidadNeta)], 'tot');
+    return infSec(num + '. ' + (vendido ? 'Cómo salió el proyecto' : 'Cómo va el proyecto'), infTh(['Concepto', 'Proyectado', vendido ? 'Real' : 'A la fecha']), f) +
+      (vendido ? '' : '<div class="inf-nota">La utilidad final se conocerá cuando el inmueble se venda.</div>');
+  }
+
+  function infCabecera(p) {
+    const vendido = p.estado === 'Vendido';
+    const partes = [escapeHtml(p.estado || '')];
+    if (infFechaOk(p.fecha_compra)) partes.push('Compra ' + infFecha(p.fecha_compra));
+    if (vendido && infFechaOk(p.fecha_venta)) {
+      partes.push('Venta ' + infFecha(p.fecha_venta));
+      if (infFechaOk(p.fecha_compra) && p.fecha_venta >= p.fecha_compra) partes.push('Duración ' + cfDiasEntre(p.fecha_compra, p.fecha_venta) + ' días');
+    }
+    if (p.moneda === 'USD' && Number(p.tipo_cambio) > 0) partes.push('Comprado en US$ (TC ' + Number(p.tipo_cambio).toFixed(3) + ')');
+    return '<div class="inf-tit">' + escapeHtml(p.nombre || '') + '</div><div class="inf-sub">' + partes.join(' · ') + '</div>';
+  }
+
+  function infTextoInteres(p, pr) {
+    if (cfInteresEsManual(pr)) return 'Interés acordado';
+    const fin = cfFechaFinInteres(p, pr);
+    return 'Interés: ' + escapeHtml(String(pr.tasa)) + '% anual por ' + cfDiasEntre(pr.fecha, fin) + ' días' + (p.estado === 'Vendido' ? '' : ' (al ' + infFecha(fin) + ')');
+  }
+
+  function infBloquesInversionista(p) {
+    const vendido = p.estado === 'Vendido';
+    const pr = infPrestamo(p);
+    const rep = cfInf.repIdx === '' ? null : (p.reparto || [])[Number(cfInf.repIdx)];
+    const u = cfUtilidadProyecto(p);
+    const capital = pr ? infR2(infCapital(pr)) : 0;
+    const prop = pr && Number(pr.monto) ? capital / Number(pr.monto) : 0;
+    const interes = pr ? infR2(cfInteresPrestamo(p, pr) * prop) : 0;
+    const parte = rep && vendido ? infR2(u.utilidadNeta * rep.pct / 100) : 0;
+    const total = infR2(capital + interes + parte);
+    let cuenta = '';
+    if (pr) {
+      cuenta += infTr(['Capital prestado' + (infFechaOk(pr.fecha) ? ' el ' + infFecha(pr.fecha) : ''), cfFmtN(capital)]);
+      cuenta += infTr([infTextoInteres(p, pr), cfFmtN(interes)]);
+    }
+    if (rep) cuenta += infTr(['Participación: ' + cfPctDisplayVal(rep.pct) + '% de la utilidad neta' + (vendido ? ' (' + cfFmtN(u.utilidadNeta) + ')' : ''), vendido ? cfFmtN(parte) : 'Se calcula al vender']);
+    const etiqueta = vendido ? 'Total que le corresponde' : 'Total a la fecha';
+    if (pr || vendido) cuenta += infTr([etiqueta, cfFmtN(total)], 'tot');
+    if (cfInf.pagos === 'todo') {
+      cuenta += infTr(['Pagado en su totalidad', cfFmtN(-total)]) + infTr(['Saldo por pagarle', cfFmtN(0)], 'tot');
+    } else if (cfInf.pagos === 'registrados' && (pr || vendido)) {
+      let pagado = 0;
+      ((pr && pr.pagos) || []).slice().sort((a, b) => (a.fecha || '').localeCompare(b.fecha || '')).forEach(x => {
+        const m = infR2((Number(x.monto) || 0) * prop);
+        pagado += m;
+        cuenta += infTr(['Pagado' + (infFechaOk(x.fecha) ? ' el ' + infFecha(x.fecha) : ''), cfFmtN(-m)]);
+      });
+      const saldo = infR2(total - pagado);
+      cuenta += infTr([saldo < 0 ? 'Pagado en exceso' : 'Saldo por pagarle', cfFmtN(Math.abs(saldo))], 'tot');
+    }
+    const kpis = [];
+    if (pr) kpis.push(['Capital que prestó', capital]);
+    if (pr || vendido) kpis.push([vendido ? 'Su ganancia' : 'Interés a la fecha', infR2(interes + parte)]);
+    if (pr) kpis.push([etiqueta, total]);
+
+    const e = infEstimados(p);
+    const suyo = pr && (p.prestamos || []).length === 1 && prop === 1;
+    const uso = infTr(['Compra del inmueble', cfFmtN(e.compra), cfFmtN(u.compraReal)]) +
+      infTr(['Gastos de la compra', cfFmtN(e.gc), cfFmtN(u.gCompraReal)]) +
+      infTr(['Gastos posteriores (remodelación, mantenimiento, etc.)', cfFmtN(e.gp), cfFmtN(u.gPostReal)]) +
+      infTr(['Total', cfFmtN(e.vta), cfFmtN(u.vtaReal)], 'tot');
+    return infCabecera(p) +
+      (cfInf.nombre ? '<div class="inf-sub">Preparado para: <b>' + escapeHtml(cfInf.nombre) + '</b></div>' : '') +
+      (kpis.length ? infKpis(kpis) : '') +
+      infSec('1. Su cuenta', '', cuenta) +
+      infSec('2. En qué se usó ' + (suyo ? 'su capital' : 'la inversión'), infTh(['Destino', 'Proyectado', vendido ? 'Real' : 'A la fecha']), uso) +
+      (rep ? infTablaResultado(p, 3) : '');
+  }
+
+  function infBloquesSocios(p) {
+    const vendido = p.estado === 'Vendido';
+    const u = cfUtilidadProyecto(p), e = infEstimados(p);
+    let n = 1;
+    let html = infCabecera(p) + infKpis(vendido
+      ? [['Inversión total', u.vtaReal], ['Precio de venta', e.venta], ['Utilidad neta (' + (u.rentNeta * 100).toFixed(1) + '% de la venta)', u.utilidadNeta]]
+      : [['Invertido a la fecha', u.vtaReal], ['Precio de venta proyectado', e.venta], ['Utilidad proyectada antes de intereses', e.antes]]);
+    html += infTablaResultado(p, n++);
+
+    // Gastos por categoría: mismos grupos que las filas de "Estimado vs. Real".
+    const conocidas = [...CF_CATS_MONTO_COMPRA, ...CF_CATS_COMPRA, ...CF_CATS_POST, ...CF_CATS_OTROS, ...CF_CATS_IMPUESTO];
+    const otras = [...new Set((p.gastos || []).map(g => g.categoria).filter(c => !conocidas.includes(c)))];
+    let cats = '';
+    [['Compra del inmueble', CF_CATS_MONTO_COMPRA], ['Gastos de la compra', CF_CATS_COMPRA], ['Gastos posteriores', [...CF_CATS_POST, ...CF_CATS_OTROS]], ['Impuesto a la ganancia de capital', CF_CATS_IMPUESTO], ['Sin clasificar (no entra en la utilidad)', otras]].forEach(([tit, lista]) => {
+      const con = lista.map(c => [c, cfGastosRealPorProyecto(p, [c])]).filter(x => x[1]);
+      if (!con.length) return;
+      cats += infTr([tit, cfFmtN(con.reduce((s, x) => s + x[1], 0))], 'tot');
+      if (lista !== CF_CATS_IMPUESTO) con.sort((a, b) => b[1] - a[1]).forEach(x => { cats += infTr([escapeHtml(x[0] || 'Sin categoría'), cfFmtN(x[1])], 'det'); });
+    });
+    if (cats) html += infSec((n++) + '. Gastos por categoría', '', cats);
+
+    const rep = p.reparto || [];
+    if (rep.length) {
+      html += infSec((n++) + '. Reparto de la utilidad', infTh(['Participante', '%', 'Le corresponde']),
+        rep.map(r => infTr([escapeHtml(cfSocioNombre(r.socio_id)), cfPctDisplayVal(r.pct) + '%', vendido ? cfFmtN(u.utilidadNeta * r.pct / 100) : 'Se calcula al vender'])).join('') +
+        infTr(['Total', cfSumReparto(p) + '%', vendido ? cfFmtN(rep.reduce((s, r) => s + u.utilidadNeta * r.pct / 100, 0)) : ''], 'tot'));
+    }
+    if ((p.prestamos || []).length) {
+      html += infSec((n++) + '. Préstamos', infTh(['Prestamista', 'Tasa anual', 'Capital', vendido ? 'Interés' : 'Interés a la fecha', 'Pagado']),
+        p.prestamos.map(pr => infTr([escapeHtml(pr.prestamistas || ''), escapeHtml(String(pr.tasa)) + '%', cfFmtN(pr.monto), cfFmtN(cfInteresPrestamo(p, pr)), cfFmtN((pr.pagos || []).reduce((s, x) => s + (Number(x.monto) || 0), 0))])).join(''));
+    }
+    const porSocio = cfResumenPorSocio(p);
+    if (porSocio.length) {
+      const dev = cfReembDatos(p).devuelve;
+      html += infSec((n++) + '. Pagos y reembolsos entre socios', infTh(['Quién pagó', 'Pagó', 'Le devolvieron', 'Pendiente']),
+        porSocio.map(r => {
+          const d = dev[r.id], activo = d && d !== 'nadie';
+          return infTr([escapeHtml(r.id ? cfSocioNombre(r.id) : 'Sin socio asignado'), cfFmtN(r.total), activo ? cfFmtN(cfReembPagado(p, r.id) / 100) : 'No aplica', activo ? cfFmtN(cfReembPendiente(p, r.id)) : 'No aplica']);
+        }).join(''));
+    }
+    const gastos = (p.gastos || []).slice().sort((a, b) => (a.fecha || '').localeCompare(b.fecha || ''));
+    if (gastos.length) {
+      html += infSec((n++) + '. Bitácora de gastos', infTh(['Fecha', 'Quién pagó', 'Categoría', 'Concepto', 'Monto'], 4),
+        gastos.map(g => infTr([infFecha(g.fecha), escapeHtml(cfSocioNombre(g.socio_id)), escapeHtml(g.categoria || ''), escapeHtml(g.concepto || ''), cfFmtN(g.monto)], '', 4)).join('') +
+        infTr(['Total', '', '', '', cfFmtN(gastos.reduce((s, g) => s + (Number(g.monto) || 0), 0))], 'tot', 4), 'inf-bit');
+    }
+    return html;
+  }
+
+  /* Reparte el contenido en hojas A4 dentro de "host". Una tabla que no entra
+   * se corta entre filas y repite su encabezado en la hoja siguiente. */
+  function infArmarHojas(p, host) {
+    const vendido = p.estado === 'Vendido';
+    const titulo = cfInf.tipo === 'socios' ? 'Informe para socios' : 'Informe para inversionista';
+    const hojas = [];
+    const nueva = () => {
+      const h = document.createElement('div');
+      h.className = 'inf-hoja';
+      h.innerHTML = '<div class="inf-head"><img src="logo-full.png" alt="LIBERA" /><div><b>' + titulo + '</b>' + (vendido ? '' : 'Informe de avance · ') + 'Emitido el ' + infFecha(cfHoyLocal()) + ' · Montos en soles (S/)</div></div>' +
+        '<div class="inf-body"></div>' +
+        '<div class="inf-foot"><span>LIBERA FINANCIAL INVESTMENTS SAC · RUC 20614112175<br>Documento confidencial, preparado solo para su destinatario.</span><span class="inf-pag"></span></div>';
+      host.appendChild(h);
+      hojas.push(h);
+      return h.querySelector('.inf-body');
+    };
+    const src = document.createElement('div');
+    src.innerHTML = cfInf.tipo === 'socios' ? infBloquesSocios(p) : infBloquesInversionista(p);
+    let body = nueva();
+    // El logo aún puede estar cargando: su alto está fijo por CSS, así que la medida es estable.
+    const lleno = () => body.scrollHeight > body.clientHeight;
+    [...src.children].forEach(b => {
+      body.appendChild(b);
+      if (!lleno()) return;
+      b.remove();
+      const filas = b.classList.contains('inf-sec') ? [...b.querySelectorAll('tbody > tr')] : [];
+      // Un bloque sin filas o una tabla corta pasa entera a la hoja siguiente.
+      if (!filas.length || (filas.length <= 10 && body.children.length)) { body = nueva(); body.appendChild(b); return; }
+      const base = b.cloneNode(true);
+      base.querySelector('tbody').innerHTML = '';
+      let trozo = base.cloneNode(true), puestas = 0;
+      body.appendChild(trozo);
+      filas.forEach((f, i) => {
+        const tb = trozo.querySelector('tbody');
+        tb.appendChild(f);
+        // Un subtítulo (fila "tot") no se queda solo al pie de la hoja.
+        const huerfana = f.classList.contains('tot') && filas[i + 1] && filas[i + 1].classList.contains('det');
+        let pasa = lleno();
+        if (!pasa && huerfana) { const c = filas[i + 1].cloneNode(true); tb.appendChild(c); pasa = lleno(); c.remove(); }
+        if (pasa && (tb.children.length > 1 || body.children.length > 1)) {
+          f.remove();
+          if (!tb.children.length) trozo.remove();
+          body = nueva();
+          trozo = base.cloneNode(true);
+          if (puestas) trozo.querySelector('h4').textContent += ' (continuación)';
+          body.appendChild(trozo);
+          trozo.querySelector('tbody').appendChild(f);
+        }
+        puestas++;
+      });
+    });
+    hojas.forEach((h, i) => { h.querySelector('.inf-pag').textContent = 'Página ' + (i + 1) + ' de ' + hojas.length; });
+    return hojas;
+  }
+
+  function infHost() {
+    const host = document.createElement('div');
+    host.className = 'inf-host';
+    document.body.appendChild(host);
+    return host;
+  }
+
+  /* ---- ventana ---- */
+  function cfAbrirInforme() {
+    const p = cfProyectos.find(x => x.id === cfCurrentProyectoId);
+    if (!p) return;
+    cfInf = { pid: p.id, tipo: 'socios', prestamoId: '', nombre: '', capital: null, repIdx: '', pagos: 'registrados', confirmado: false, blob: null, gen: 0 };
+    const pr = (p.prestamos || [])[0];
+    if (pr) infElegirPrestamo(p, pr.id);
+    const overlay = document.createElement('div');
+    overlay.className = 'pipeline-modal-overlay';
+    overlay.id = 'cfInformeOverlay';
+    overlay.onclick = (e) => { if (e.target === overlay) cfCerrarInforme(); };
+    const modal = document.createElement('div');
+    modal.className = 'pipeline-modal inf-modal';
+    modal.innerHTML = '<h3>Enviar informe en PDF</h3><div id="infOpciones"></div><div id="infAvisos"></div><div class="inf-preview" id="infPreview"></div><div class="modal-actions" id="infAcciones"></div>';
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+    infPintarOpciones();
+    infActualizar();
+  }
+  function cfCerrarInforme() {
+    const o = document.getElementById('cfInformeOverlay');
+    if (o) o.remove();
+    cfInf = null;
+  }
+  // Al elegir un préstamo se propone su nombre, su capital completo y, solo si
+  // el nombre coincide exactamente con alguien del reparto, su participación.
+  function infElegirPrestamo(p, id) {
+    const pr = (p.prestamos || []).find(x => x.id === id);
+    cfInf.prestamoId = pr ? id : '';
+    cfInf.capital = null;
+    cfInf.nombre = pr ? (pr.prestamistas || '') : cfInf.nombre;
+    const i = pr ? (p.reparto || []).findIndex(r => infNorm(cfSocioNombre(r.socio_id)) === infNorm(pr.prestamistas)) : -1;
+    cfInf.repIdx = i >= 0 ? String(i) : '';
+  }
+  function infPintarOpciones() {
+    const p = cfProyectos.find(x => x.id === cfInf.pid);
+    const sel = (v, a) => (String(v) === String(a) ? ' selected' : '');
+    let h = '<div class="field"><label for="infTipo">¿Para quién es?</label><select id="infTipo" onchange="infCambiar(\'tipo\', this.value)">' +
+      '<option value="socios"' + sel('socios', cfInf.tipo) + '>Socios: todo el detalle del proyecto</option>' +
+      '<option value="inversionista"' + sel('inversionista', cfInf.tipo) + '>Un inversionista: solo su cuenta</option></select></div>';
+    if (cfInf.tipo === 'inversionista') {
+      const pr = infPrestamo(p);
+      h += '<div class="field-row"><div class="field"><label for="infPrestamo">Su préstamo</label><select id="infPrestamo" onchange="infCambiar(\'prestamo\', this.value)">' +
+        (p.prestamos || []).map(x => '<option value="' + escapeAttr(x.id) + '"' + sel(x.id, cfInf.prestamoId) + '>' + escapeHtml(x.prestamistas || '') + ' · ' + cfFmt2(x.monto) + '</option>').join('') +
+        '<option value=""' + sel('', cfInf.prestamoId) + '>No prestó dinero</option></select></div>' +
+        '<div class="field"><label for="infRep">Participación en la utilidad</label><select id="infRep" onchange="infCambiar(\'repIdx\', this.value)"><option value="">No participa</option>' +
+        (p.reparto || []).map((r, i) => '<option value="' + i + '"' + sel(i, cfInf.repIdx) + '>' + escapeHtml(cfSocioNombre(r.socio_id)) + ' · ' + cfPctDisplayVal(r.pct) + '%</option>').join('') + '</select></div></div>' +
+        '<div class="field-row"><div class="field"><label for="infNombre">Nombre que saldrá en el informe</label><input type="text" id="infNombre" value="' + escapeAttr(cfInf.nombre) + '" onchange="infCambiar(\'nombre\', this.value)" /></div>' +
+        (pr ? '<div class="field"><label for="infCapital">Capital que puso esta persona</label><input type="text" id="infCapital" inputmode="decimal" value="' + formatAmt(infCapital(pr)) + '" onchange="infCambiar(\'capital\', this.value)" /></div>' : '') + '</div>' +
+        (pr ? '<div class="cf-note" style="margin-bottom:10px;">Si el préstamo es de varias personas, escribe solo lo que puso esta: el interés y los pagos se calculan en proporción.</div>' : '') +
+        '<div class="field"><label for="infPagos">Pagos</label><select id="infPagos" onchange="infCambiar(\'pagos\', this.value)">' +
+        '<option value="registrados"' + sel('registrados', cfInf.pagos) + '>Mostrar los pagos registrados y el saldo</option>' +
+        '<option value="todo"' + sel('todo', cfInf.pagos) + '>Ya se le pagó todo</option>' +
+        '<option value="no"' + sel('no', cfInf.pagos) + '>No mostrar pagos ni saldo</option></select></div>';
+    }
+    if (p.estado === 'Vendido' && infMuestraResultado()) {
+      const u = cfUtilidadProyecto(p);
+      h += '<label class="inf-check"><input type="checkbox" id="infConfirmar"' + (cfInf.confirmado ? ' checked' : '') + ' onchange="infCambiar(\'confirmado\', this.checked)" /><span>Confirmo que se vendió a <b>' + cfFmt2(p.est_precio_venta) + '</b> y que la comisión del agente fue <b>' + cfFmt2(u.agenteReal) + '</b>. Si no, corrígelo primero en el Detalle.</span></label>';
+    }
+    document.getElementById('infOpciones').innerHTML = h;
+  }
+  function infCambiar(campo, valor) {
+    const p = cfProyectos.find(x => x.id === cfInf.pid);
+    if (campo === 'prestamo') infElegirPrestamo(p, valor);
+    else if (campo === 'capital') { const n = parseNum(valor); cfInf.capital = n > 0 ? n : null; }
+    else cfInf[campo] = valor;
+    // El nombre y la casilla no cambian el resto de opciones: no se repintan, para no perder el foco.
+    if (!['nombre', 'confirmado', 'pagos'].includes(campo)) {
+      infPintarOpciones();
+      const el = document.getElementById({ tipo: 'infTipo', prestamo: 'infPrestamo', repIdx: 'infRep', capital: 'infCapital' }[campo]);
+      if (el && campo !== 'capital') el.focus();
+    }
+    infActualizar();
+  }
+  function infActualizar() {
+    const p = cfProyectos.find(x => x.id === cfInf.pid);
+    cfInf.blob = null;
+    cfInf.gen++;
+    const avisos = infAvisos(p);
+    document.getElementById('infAvisos').innerHTML = avisos.length ? '<div class="inf-aviso"><b>Revisa antes de enviar:</b><ul>' + avisos.map(a => '<li>' + escapeHtml(a) + '</li>').join('') + '</ul></div>' : '';
+    const prev = document.getElementById('infPreview');
+    const host = infHost();
+    try {
+      const hojas = infArmarHojas(p, host);
+      prev.innerHTML = '';
+      const esc = Math.min(1, (prev.clientWidth - 20) / 794);
+      hojas.forEach(h => {
+        const w = document.createElement('div');
+        w.className = 'inf-hoja-wrap';
+        w.style.width = (794 * esc) + 'px'; w.style.height = (1123 * esc) + 'px';
+        h.style.transform = 'scale(' + esc + ')';
+        w.appendChild(h);
+        prev.appendChild(w);
+      });
+    } finally { host.remove(); }
+    infPintarAcciones();
+  }
+  function infListo(p) {
+    if (cfInf.tipo === 'inversionista' && !infPrestamo(p) && cfInf.repIdx === '') return false;
+    return !(p.estado === 'Vendido' && infMuestraResultado() && !cfInf.confirmado);
+  }
+  function infPintarAcciones(generando) {
+    const p = cfProyectos.find(x => x.id === cfInf.pid);
+    document.getElementById('infAcciones').innerHTML = '<button class="btn btn-outline" onclick="cfCerrarInforme()">Cerrar</button>' + (cfInf.blob
+      ? '<button class="btn btn-outline" onclick="infDescargar()">⬇ Descargar</button><button class="btn btn-gold" id="infBtnCompartir" onclick="infCompartir()">📲 Compartir por WhatsApp</button>'
+      : '<button class="btn btn-gold" id="infBtnGenerar" onclick="infGenerar()"' + (generando || !infListo(p) ? ' disabled style="opacity:.55; cursor:not-allowed;"' : '') + '>' + (generando ? 'Generando PDF…' : 'Generar PDF') + '</button>');
+  }
+  // Generar y compartir van en dos toques a propósito: el celular solo deja
+  // abrir el selector de apps justo después de un toque, y armar el PDF tarda.
+  async function infGenerar() {
+    const p = cfProyectos.find(x => x.id === cfInf.pid);
+    if (!infListo(p)) return;
+    const sesion = cfInf, gen = cfInf.gen;
+    infPintarAcciones(true);
+    let host = null;
+    try {
+      await ensurePdfLibs();
+      if (cfInf !== sesion || sesion.gen !== gen) return;
+      host = infHost();
+      const hojas = infArmarHojas(p, host);
+      await Promise.all([...host.querySelectorAll('img')].map(i => i.complete ? null : new Promise(r => { i.onload = i.onerror = r; })));
+      const pdf = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      for (let i = 0; i < hojas.length; i++) {
+        const canvas = await window.html2canvas(hojas[i], { scale: 2, backgroundColor: '#ffffff', windowWidth: 1100, scrollX: 0, scrollY: 0, logging: false });
+        if (i) pdf.addPage();
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, 210, 297);
+        canvas.width = canvas.height = 0; // libera memoria en el celular
+      }
+      // Si mientras tanto se cerró la ventana o se cambió una opción, este PDF ya no vale.
+      if (cfInf !== sesion || sesion.gen !== gen) return;
+      cfInf.blob = pdf.output('blob');
+    } catch (err) {
+      console.error(err);
+      showToast((err && err.message) || 'No se pudo generar el PDF.');
+    } finally {
+      if (host) host.remove();
+      if (cfInf === sesion && sesion.gen === gen) infPintarAcciones();
+    }
+  }
+  function infNombreArchivo(p) {
+    const limpio = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    return 'Informe_' + limpio(p.nombre) + '_' + (cfInf.tipo === 'socios' ? 'Socios' : limpio(cfInf.nombre) || 'Inversionista') + '.pdf';
+  }
+  function infDescargar() {
+    const p = cfProyectos.find(x => x.id === cfInf.pid);
+    const url = URL.createObjectURL(cfInf.blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = infNombreArchivo(p);
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  async function infCompartir() {
+    const p = cfProyectos.find(x => x.id === cfInf.pid);
+    const nombre = infNombreArchivo(p);
+    const texto = 'Informe del proyecto ' + (p.nombre || '') + ' — LIBERA';
+    const file = new File([cfInf.blob], nombre, { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: nombre, text: texto }); return; }
+      catch (err) { if (err && err.name === 'AbortError') return; console.error(err); }
+      if (!cfInf) return;
+    }
+    infDescargar();
+    window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
+    showToast('PDF descargado: adjúntalo en el chat de WhatsApp.');
+  }
+
   async function cfCambiarEstimado(pid, field, val) {
     const num = parseNum(val);
     try {
