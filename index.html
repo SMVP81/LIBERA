@@ -964,7 +964,7 @@
   }
   /* Mientras se confirma la sesión no se muestra la pantalla base (era el parpadeo con el diseño antiguo).
      Si algo fallara, a los 8 segundos se muestra igual. */
-  @media screen { body:not(.lb-listo) #view-dashboard { opacity:0; pointer-events:none; height:0; overflow:hidden; padding:0; animation:lbVer 0s linear 8s forwards; } body:not(.lb-listo)::after { content:'Cargando…'; position:fixed; left:0; right:0; top:45vh; text-align:center; font:16px Arial, sans-serif; color:#5A6B80; animation:lbFuera 0s linear 8s forwards; } }
+  @media screen { body:not(.lb-listo) [id^="view-"]:not(#view-dashboard) { display:none; } body:not(.lb-listo) #view-dashboard { opacity:0; pointer-events:none; height:0; overflow:hidden; padding:0; animation:lbVer 0s linear 8s forwards; } body:not(.lb-listo)::after { content:'Cargando…'; position:fixed; left:0; right:0; top:45vh; text-align:center; font:16px Arial, sans-serif; color:#5A6B80; animation:lbFuera 0s linear 8s forwards; } }
   @keyframes lbVer { to { opacity:1; pointer-events:auto; height:auto; overflow:visible; padding:26px 20px 60px; } } @keyframes lbFuera { to { visibility:hidden; } }
   @media print { #dnSim, #iniMas { display:none !important; } }
   @media print { #lbMenu, #resMas { display:none !important; } }
@@ -9719,7 +9719,7 @@
   const IT = [['ini', 'Inicio'], ['fic', 'Fichas'], ['inm', 'Inmuebles', 1], ['din', 'Dinero', 1], ['rst', 'Resultados', 1]];
   const m = document.createElement('nav'); m.id = 'lbMenu'; m.className = 'no-print'; m.setAttribute('aria-label', 'Menú principal'); document.body.appendChild(m);
   let en = 'ini';
-  function menu() { const ok = !!currentUser; $('view-dashboard').classList.toggle('vf', en === 'fic'); document.body.classList.toggle('lb-on', ok); if (ok) document.body.classList.add('lb-listo'); m.innerHTML = ok ? IT.filter(x => !x[2] || currentUser.role === 'socio').map(x => '<button type="button" data-m="' + x[0] + '"' + (x[0] === en ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC[x[0]] + '"/></svg>' + x[1] + '</button>').join('') : ''; }
+  function menu() { const ok = !!currentUser; $('view-dashboard').classList.toggle('vf', en === 'fic'); document.body.classList.toggle('lb-on', ok); if (ok && $('view-dashboard').style.display) document.body.classList.add('lb-listo'); m.innerHTML = ok ? IT.filter(x => !x[2] || currentUser.role === 'socio').map(x => '<button type="button" data-m="' + x[0] + '"' + (x[0] === en ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC[x[0]] + '"/></svg>' + x[1] + '</button>').join('') : ''; }
   m.addEventListener('click', async e => {
     const b = e.target.closest('[data-m]'); if (!b) return; const k = b.dataset.m;
     goDashboard(); // siempre se sale por Inicio, el mismo camino de hoy (así la ficha abierta se cierra igual que siempre)
