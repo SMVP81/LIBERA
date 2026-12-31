@@ -880,6 +880,34 @@
     dialog.dn { margin:auto 0 0; width:100vw; max-width:100vw; border-radius:18px 18px 0 0; padding:20px 16px; }
   }
   @media print { #view-dinero, dialog.dn { display:none !important; } }
+  /* ===== PARTE 2 (31-dic-2026): menú común y resumen de Resultados ===== */
+  #lbMenu { display:none; }
+  @media screen {
+    body.lb-on:not(.pdf-export-mode) #lbMenu { display:flex; position:fixed; z-index:60; left:0; right:0; bottom:0; background:#0A2545; padding:6px 6px calc(6px + env(safe-area-inset-bottom)); gap:4px; justify-content:space-around; font-family:Arial, sans-serif; }
+    #lbMenu button { flex:1 1 0; min-width:0; min-height:54px; border:0; border-radius:10px; background:none; color:#c9d6e4; font:600 12.5px Arial, sans-serif; cursor:pointer; padding:4px 2px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; }
+    #lbMenu button:hover { color:#fff; } #lbMenu button[aria-current] { background:#1d3d63; color:#fff; } #lbMenu button:focus-visible { outline:3px solid #C9A227; outline-offset:-3px; }
+    #lbMenu svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+    body.lb-on:not(.pdf-export-mode) { padding-bottom:78px; } body.lb-on .toast { bottom:92px; }
+    body.lb-on.lb-escribe #lbMenu { display:none; }
+  }
+  @media screen and (min-width:1280px) {
+    body.lb-on:not(.pdf-export-mode) { padding-left:188px; padding-bottom:0; } body.lb-on .toast { bottom:24px; } body.lb-on.lb-escribe:not(.pdf-export-mode) #lbMenu { display:flex; }
+    body.lb-on:not(.pdf-export-mode) #lbMenu { right:auto; top:0; width:188px; flex-direction:column; justify-content:flex-start; padding:22px 12px; }
+    #lbMenu button { flex:none; flex-direction:row; justify-content:flex-start; gap:12px; font-size:15px; padding:8px 14px; min-height:48px; }
+  }
+  .dn .pj.p3 { grid-template-columns:minmax(0,1.3fr) minmax(0,1.4fr) 112px 118px 76px; } .dn .pj.p3 > i { display:block; height:16px; border-radius:4px; background:#C9A227; }
+  .dn .fl { display:flex; gap:12px; flex-wrap:wrap; } .dn .fl label { margin:0; } .dn .fl select { min-width:170px; }
+  .dn .tq { display:flex; gap:10px; align-items:flex-end; height:170px; border-bottom:1px solid var(--mut); margin-top:14px; } .dn .tq > div { flex:1; min-width:0; text-align:center; font-size:14px; font-weight:bold; } .dn .tq i { display:block; background:#C9A227; border-radius:4px 4px 0 0; margin-top:4px; min-height:1px; } .dn .tl { display:flex; gap:10px; } .dn .tl span { flex:1; text-align:center; font-size:14px; color:var(--mut); }
+  .dn .sb { display:grid; grid-template-columns:minmax(80px,130px) minmax(0,1fr) auto; gap:12px; align-items:center; padding:9px 0; border-bottom:1px solid var(--ln); font-size:15px; } .dn .sb i { display:block; height:16px; border-radius:4px; background:#0A2545; }
+  .dn .br { display:flex; gap:2px; height:38px; border-radius:8px; overflow:hidden; margin:12px 0; } .dn table.ay { width:100%; border-collapse:collapse; font-size:15px; } .dn table.ay td, .dn table.ay th { text-align:right; padding:10px 0 10px 10px; border-bottom:1px solid var(--ln); white-space:nowrap; } .dn table.ay td:first-child { text-align:left; padding-left:0; white-space:normal; }
+  #resMas { max-width:1240px; margin:0 auto 30px; padding:26px 30px 30px; background:#fff; border-radius:16px; }
+  @media (max-width:900px) { #resMas { padding:18px 16px 24px; } .dn .pj.p3 { grid-template-columns:1fr 1fr; } .dn .pj.p3 > i { grid-column:1/-1; } .dn .pj.p3 > b:last-child { grid-column:1/-1; } .dn .fl > label { flex:1 1 140px; } .dn .fl select { min-width:0; } }
+  .cf-real-btn { border:0; background:none; padding:4px 0; font:600 12px Arial, sans-serif; color:#7A5A12; text-decoration:underline; cursor:pointer; }
+  @media (max-width:900px) { .cf-real-btn { min-height:36px; font-size:14px; } }
+  @media print { #lbMenu, #resMas { display:none !important; } }
+  @media screen { #view-financiero, #view-dashboard-resultados { padding:22px 24px 40px; } #resMas { margin-top:20px; } }
+  @media screen and (min-width:1280px) { #resMas { margin-left:24px; margin-right:24px; max-width:none; } }
+  @media screen and (max-width:900px) { #view-financiero, #view-dashboard-resultados { padding:16px 14px 30px; } #view-financiero .cf-grid2 > div { min-width:0; } #resMas { margin:0; border-radius:0; } }
 </style>
 </head>
 <body>
@@ -3094,18 +3122,24 @@
   function cfInteresesCalculados(p) {
     return (p.prestamos || []).reduce((sum, pr) => sum + cfInteresPrestamo(p, pr), 0);
   }
+  // Montos reales de la venta (31-dic-2026): si están vacíos, se usa lo de siempre
+  // (precio y % estimados, impuesto de la bitácora) y nada cambia.
+  function cfHayNum(v) { return v !== undefined && v !== null && v !== '' && !isNaN(Number(v)); }
+  function cfPrecioVentaReal(p) { return cfHayNum(p.real_precio_venta) ? Number(p.real_precio_venta) : (Number(p.est_precio_venta) || 0); }
+  function cfSocioActivo(s) { return !!s && s.activo !== false; }
   function cfUtilidadProyecto(p) {
     const compraReal = cfGastosRealPorProyecto(p, CF_CATS_MONTO_COMPRA);
     const gCompraReal = cfGastosRealPorProyecto(p, CF_CATS_COMPRA);
     const gPostReal = cfGastosRealPorProyecto(p, [...CF_CATS_POST, ...CF_CATS_OTROS]);
     const vtaReal = compraReal + gCompraReal + gPostReal;
-    const precioVenta = Number(p.est_precio_venta) || 0;
-    const agenteReal = precioVenta * ((Number(p.est_agente_pct) || 0) / 100);
-    const impuestoReal = cfGastosRealPorProyecto(p, CF_CATS_IMPUESTO);
+    const precioVenta = cfPrecioVentaReal(p);
+    const agenteReal = cfHayNum(p.real_agente) ? Number(p.real_agente) : precioVenta * ((Number(p.est_agente_pct) || 0) / 100);
+    const impuestoBitacora = cfGastosRealPorProyecto(p, CF_CATS_IMPUESTO); // si ya está en la bitácora, manda ese
+    const impuestoReal = impuestoBitacora || (cfHayNum(p.real_impuesto) ? Number(p.real_impuesto) : 0);
     const interesesReal = cfInteresesCalculados(p);
     const utilidadNeta = precioVenta - agenteReal - impuestoReal - interesesReal - vtaReal;
     const rentNeta = precioVenta ? utilidadNeta / precioVenta : 0;
-    return { compraReal, gCompraReal, gPostReal, vtaReal, agenteReal, impuestoReal, interesesReal, utilidadNeta, rentNeta };
+    return { compraReal, gCompraReal, gPostReal, vtaReal, agenteReal, impuestoReal, impuestoBitacora, interesesReal, utilidadNeta, rentNeta };
   }
   // Redondeo a 2 decimales: desde que "Le corresponde" se puede editar en
   // soles (cfCambiarMonto), el % de cada socio puede quedar con muchos
@@ -3510,7 +3544,9 @@
         : '') +
       '<label style="font-size:11px; color:#5A6B80; margin-left:8px;">Fecha de compra</label><input type="date" id="cfDetalleFechaCompra" value="' + (p.fecha_compra || '') + '" onchange="cfCambiarFechaCompra(\'' + p.id + '\', this.value)" />' +
       '<label style="font-size:11px; color:#5A6B80; margin-left:8px;">Titular del inmueble</label><select id="cfDetalleTitularSelect" onchange="cfCambiarTitular(\'' + p.id + '\', this.value)">' + titularOpts + '</select>' +
-      '<button class="btn btn-gold cf-btn-sm" style="margin-left:8px;" onclick="cfAbrirInforme()">📲 Enviar informe en PDF</button>';
+      '<button class="btn btn-gold cf-btn-sm" style="margin-left:8px;" onclick="cfAbrirInforme()">📲 Enviar informe en PDF</button>' +
+      (!db.dinero ? '' : p.estado !== 'Vendido' ? '<button class="btn btn-gold cf-btn-sm" onclick="dnAbre(\'vender\', \'' + p.id + '\')">Lo vendí</button>'
+        : p.antes_de_vender ? '<button class="btn btn-outline cf-btn-sm" onclick="dnAbre(\'desvender\', \'' + p.id + '\')">Deshacer la venta</button>' : '');
 
     // Samuel pidió quitar la columna "Variación" (no la usaba) — row()/estRow()
     // ya no reciben ni pintan esa celda. También pidió que "Precio de venta"
@@ -3538,7 +3574,8 @@
     if (esUSD) fin += '<tr><td colspan="3" class="cf-usd-banner">💵 Comprado en <b>US$</b> · tipo de cambio de la ficha <b>' + Number(p.tipo_cambio).toFixed(3) + '</b> — los montos están en soles; debajo de cada estimado, su equivalente en dólares.</td></tr>';
     if (p.ficha_id && (p.estado === 'Vendido' || p.estimado_editado_a_mano)) fin += '<tr><td colspan="3" class="cf-protegido-banner">🔒 Estimados protegidos' + (p.estado === 'Vendido' ? ' (proyecto vendido)' : ' (editados a mano)') + ': guardar la ficha ya no los cambia. Para volver a copiarlos de la ficha usa «Traer valores de la Ficha».</td></tr>';
     fin += '<tr><th>Concepto</th><th>Estimado</th><th>Real</th></tr>';
-    fin += estRow('Precio de venta', 'est_precio_venta', precioVenta, precioVenta);
+    const editarReal = campo => db.dinero ? '<div><button type="button" class="cf-real-btn" onclick="dnAbre(\'reales\', \'' + p.id + '\', \'' + campo + '\')">Editar</button></div>' : '';
+    fin += estRow('Precio de venta', 'est_precio_venta', precioVenta, cfPrecioVentaReal(p)).replace(/<\/td><\/tr>$/, editarReal('m') + '</td></tr>');
     fin += estRow('Monto de compra total', 'est_compra', p.est_compra, u.compraReal, 'suma en vivo de la bitácora');
     fin += estRow('Gastos para la compra-venta', 'est_gastos_compra', p.est_gastos_compra, u.gCompraReal, 'suma en vivo de la bitácora');
     fin += estRow('Gastos posteriores a la compra-venta', 'est_gastos_post', p.est_gastos_post, u.gPostReal, 'suma en vivo de la bitácora');
@@ -3548,10 +3585,10 @@
     // que en el reparto de utilidad. Ver cfCambiarAgenteMonto/cfCambiarImpuestoMonto.
     fin += '<tr><td>Agente inmobiliario (<input class="cf-pct-input" type="number" step="0.1" value="' + (p.est_agente_pct || 0) + '" onchange="cfCambiarEstimado(\'' + p.id + '\', \'est_agente_pct\', this.value)" />%)</td>' +
       '<td><input class="cf-est-input" type="text" value="' + formatAmt(-estAgente) + '" onchange="cfCambiarAgenteMonto(\'' + p.id + '\', this.value)" /></td>' +
-      '<td>' + cfFmtN(-u.agenteReal) + '</td></tr>';
+      '<td>' + cfFmtN(-u.agenteReal) + editarReal('g') + '</td></tr>';
     fin += '<tr><td>Impuesto a la ganancia de capital (<input class="cf-pct-input" type="number" step="0.1" value="' + (p.est_impuesto_pct || 0) + '" onchange="cfCambiarEstimado(\'' + p.id + '\', \'est_impuesto_pct\', this.value)" />%)</td>' +
       '<td><input class="cf-est-input" type="text" value="' + formatAmt(-estImpuesto) + '" onchange="cfCambiarImpuestoMonto(\'' + p.id + '\', this.value)" /></td>' +
-      '<td>' + cfFmtN(-u.impuestoReal) + '</td></tr>';
+      '<td>' + cfFmtN(-u.impuestoReal) + editarReal('t') + '</td></tr>';
     fin += row('Intereses', 0, -u.interesesReal, u.interesesReal ? 'calculado de los préstamos vinculados →' : 'sin préstamos vinculados');
     fin += '<tr class="total"><td>Utilidad neta del proyecto</td><td>' + cfFmtN(estUtilidad) + '</td><td>' + cfFmtN(u.utilidadNeta) + '</td></tr>';
     fin += '<tr><td>Rentabilidad neta</td><td>' + (precioVenta ? (estUtilidad / precioVenta * 100).toFixed(1) : '0.0') + '%</td><td>' + (u.rentNeta * 100).toFixed(1) + '%</td></tr>';
@@ -3589,7 +3626,7 @@
     });
     document.getElementById('cfRepartoTable').innerHTML = repRows;
 
-    const disponiblesReparto = cfSocios.filter(s => !(p.reparto || []).some(r => r.socio_id === s.id));
+    const disponiblesReparto = cfSocios.filter(s => cfSocioActivo(s) && !(p.reparto || []).some(r => r.socio_id === s.id));
     const selReparto = document.getElementById('cfNuevoRepartoSocio');
     const btnReparto = document.getElementById('cfBtnAgregarReparto');
     if (selReparto) {
@@ -3724,7 +3761,7 @@
       const abierto = activo && cfReembAbiertos.has(r.id);
       const sid = escapeAttr(r.id);
       const opts = '<option value="">Sin definir</option><option value="nadie"' + (d === 'nadie' ? ' selected' : '') + '>Nadie, es su inversión</option>' +
-        cfSocios.filter(s => s.id !== r.id).map(s => '<option value="' + escapeAttr(s.id) + '"' + (d === s.id ? ' selected' : '') + '>' + escapeHtml(s.nombre) + '</option>').join('');
+        cfSocios.filter(s => s.id !== r.id && (cfSocioActivo(s) || d === s.id)).map(s => '<option value="' + escapeAttr(s.id) + '"' + (d === s.id ? ' selected' : '') + '>' + escapeHtml(s.nombre) + '</option>').join('');
       const nombre = escapeHtml(cfSocioNombre(r.id));
       rows += '<tr><td>' + (activo
           ? '<button type="button" class="cf-socio-toggle" aria-expanded="' + abierto + '" data-reemb="' + sid + '" onclick="cfToggleReemb(this.dataset.reemb)" title="Ver qué gastos ya están cubiertos"><span class="flecha">' + (abierto ? '▾' : '▸') + '</span>' + nombre + '</button>'
@@ -3826,7 +3863,7 @@
     modal.innerHTML = '<h3>Reembolso a ' + escapeHtml(cfSocioNombre(sid)) + '</h3>' +
       '<div class="cf-note">Pendiente: <b>' + cfFmt2(pend) + '</b>. Para devolver solo una parte, cambia el monto.</div>' +
       '<div class="field-row"><div class="field"><label>Fecha</label><input type="date" id="cfReembFecha" value="' + cfHoyLocal() + '" /></div>' +
-      '<div class="field"><label>Quién paga</label><select id="cfReembDe">' + cfSocios.filter(s => s.id !== sid).map(s => '<option value="' + escapeAttr(s.id) + '"' + (s.id === deudor ? ' selected' : '') + '>' + escapeHtml(s.nombre) + '</option>').join('') + '</select></div></div>' +
+      '<div class="field"><label>Quién paga</label><select id="cfReembDe">' + cfSocios.filter(s => s.id !== sid && (cfSocioActivo(s) || s.id === deudor)).map(s => '<option value="' + escapeAttr(s.id) + '"' + (s.id === deudor ? ' selected' : '') + '>' + escapeHtml(s.nombre) + '</option>').join('') + '</select></div></div>' +
       '<div class="field"><label>Monto (S/.)</label><input type="text" inputmode="decimal" id="cfReembMonto" value="' + formatAmt(pend) + '" /></div>' +
       '<div class="field"><label>N.º de operación (opcional)</label><input type="text" id="cfReembOperacion" placeholder="ej. 00123456" /></div>' +
       '<div class="modal-actions"><button class="btn btn-outline" onclick="cfCerrarReembolso()">Cancelar</button><button class="btn btn-gold" data-socio="' + escapeAttr(sid) + '" onclick="cfGuardarReembolso(this.dataset.socio)">Guardar reembolso</button></div>';
@@ -3935,7 +3972,7 @@
     const neg = v => cfFmtN(v ? -v : 0);
     const pct = v => (Number(v) ? ' (' + Number(v) + '%)' : '');
     const real = v => vendido ? v : '';
-    let f = infTr(['Precio de venta', cfFmtN(e.venta), real(cfFmtN(e.venta))]) +
+    let f = infTr(['Precio de venta', cfFmtN(e.venta), real(cfFmtN(cfPrecioVentaReal(p)))]) +
       infTr(['Compra del inmueble', neg(e.compra), neg(u.compraReal)]) +
       infTr(['Gastos de la compra', neg(e.gc), neg(u.gCompraReal)]) +
       infTr(['Gastos posteriores', neg(e.gp), neg(u.gPostReal)]) +
@@ -4183,7 +4220,7 @@
     }
     if (p.estado === 'Vendido' && infMuestraResultado()) {
       const u = cfUtilidadProyecto(p);
-      h += '<label class="inf-check"><input type="checkbox" id="infConfirmar"' + (cfInf.confirmado ? ' checked' : '') + ' onchange="infCambiar(\'confirmado\', this.checked)" /><span>Confirmo que se vendió a <b>' + cfFmt2(p.est_precio_venta) + '</b> y que la comisión del agente fue <b>' + cfFmt2(u.agenteReal) + '</b>. Si no, corrígelo primero en el Detalle.</span></label>';
+      h += '<label class="inf-check"><input type="checkbox" id="infConfirmar"' + (cfInf.confirmado ? ' checked' : '') + ' onchange="infCambiar(\'confirmado\', this.checked)" /><span>Confirmo que se vendió a <b>' + cfFmt2(cfPrecioVentaReal(p)) + '</b> y que la comisión del agente fue <b>' + cfFmt2(u.agenteReal) + '</b>. Si no, corrígelo primero en el Detalle.</span></label>';
     }
     document.getElementById('infOpciones').innerHTML = h;
   }
@@ -4687,7 +4724,7 @@
     cfOpenGastoModal(g);
   }
   function cfBuildGastoModalHtml(g) {
-    const socioOpts = cfSocios.map(s => '<option value="' + s.id + '"' + (g && g.socio_id === s.id ? ' selected' : '') + '>' + escapeHtml(s.nombre) + '</option>').join('');
+    const socioOpts = cfSocios.filter(s => cfSocioActivo(s) || (g && g.socio_id === s.id)).map(s => '<option value="' + s.id + '"' + (g && g.socio_id === s.id ? ' selected' : '') + '>' + escapeHtml(s.nombre) + '</option>').join('');
     const catOptGroup = (label, cats) => '<optgroup label="' + label + '">' + cats.map(c => '<option' + (g && g.categoria === c ? ' selected' : '') + '>' + escapeHtml(c) + '</option>').join('') + '</optgroup>';
     return '<h3>' + (g ? 'Editar gasto' : 'Registrar gasto real') + '</h3>' +
       '<div class="field"><label>Fecha</label><input type="date" id="cfGastoFecha" value="' + (g ? g.fecha || '' : '') + '" /></div>' +
@@ -4747,7 +4784,7 @@
 
   /* ---- SOCIOS & INVERSIONISTAS ---- */
   function cfRenderSocios() {
-    let rows = '<tr><th>Nombre</th><th>Tipo</th><th>Proyectos con reparto</th><th class="num">Utilidad acumulada</th></tr>';
+    let rows = '<tr><th>Nombre</th>' + (db.dinero ? '<th>Al registrar</th>' : '') + '<th>Tipo</th><th>Proyectos con reparto</th><th class="num">Utilidad acumulada</th></tr>';
     cfSocios.forEach(s => {
       const proys = cfProyectos.filter(p => (p.reparto || []).some(r => r.socio_id === s.id));
       const acumulado = proys.reduce((sum, p) => {
@@ -4757,6 +4794,7 @@
       rows += '<tr><td><span class="cf-avatar">' + escapeHtml(s.nombre.slice(0, 2).toUpperCase()) + '</span>' +
         '<span class="cf-name-cell"><span id="cf-socio-name-' + s.id + '">' + escapeHtml(s.nombre) + '</span>' +
         '<button class="cf-edit-btn" onclick="cfEditarNombreSocio(\'' + s.id + '\')" title="Renombrar">✎</button></span></td>' +
+        (db.dinero ? '<td>' + (cfSocioActivo(s) ? 'Activo ' : '<b>Inactivo</b> ') + '<button class="btn btn-outline cf-btn-sm" onclick="dnAbre(\'socio\', \'' + s.id + '\')">' + (cfSocioActivo(s) ? 'Inactivar' : 'Activar') + '</button></td>' : '') +
         '<td><span class="cf-pill ' + (s.tipo === 'Socio' ? 'muted' : 'warn') + '">' + escapeHtml(s.tipo) + '</span></td>' +
         '<td>' + proys.length + '</td><td class="num">' + cfFmt(acumulado) + '</td></tr>';
     });
@@ -9302,15 +9340,15 @@
   const parte = p => { const y = socioYo(), x = y && (p.reparto || []).find(q => q.socio_id === y.id); return x ? num(x.pct) / 100 : 0; };
   // Proyección de un inmueble sin vender. El interés estimado es el mayor entre el anotado a mano y el que correría hasta la fecha de venta.
   function proyecta(p, f) {
-    const u = cfUtilidadProyecto(p), g = sum(p.gastos || [], x => x.monto), pv = num(p.est_precio_venta), ag = pv * num(p.est_agente_pct) / 100, im = Math.max(0, calcularImpuestoGanancia(pv, num(p.est_compra), num(p.est_impuesto_pct)) - u.impuestoReal),
-      rest = Math.max(0, num(p.est_compra) + num(p.est_gastos_compra) + num(p.est_gastos_post) - (g - u.impuestoReal)),
+    const u = cfUtilidadProyecto(p), g = sum(p.gastos || [], x => x.monto), pv = cfPrecioVentaReal(p), ag = cfHayNum(p.real_agente) ? num(p.real_agente) : pv * num(p.est_agente_pct) / 100, im = Math.max(0, (cfHayNum(p.real_impuesto) ? num(p.real_impuesto) : calcularImpuestoGanancia(pv, num(p.est_compra), num(p.est_impuesto_pct))) - u.impuestoBitacora),
+      rest = Math.max(0, num(p.est_compra) + num(p.est_gastos_compra) + num(p.est_gastos_post) - (g - u.impuestoBitacora)),
       i = sum(p.prestamos || [], l => cfSaldoPrestamo(l) <= 0 ? cfInteresPrestamo(p, l) : Math.max(cfInteresEsManual(l) ? num(l.interes_manual) : 0, num(l.monto) * num(l.tasa) / 100 * (buena(l.fecha) ? dias(l.fecha, f) : 0) / 365)), ut = pv - ag - im - g - rest - i;
     return { g, i, u: ut, vuelve: g + i + Math.min(0, ut) };
   }
   function vendido(p) { const g = sum(p.gastos || [], x => x.monto), x = cfUtilidadProyecto(p); return { g, i: x.interesesReal, u: x.utilidadNeta, vuelve: g + x.interesesReal + Math.min(0, x.utilidadNeta) }; }
   const act = () => cfProyectos.filter(p => p.estado !== 'Vendido' && (p.gastos || []).length), ven = () => cfProyectos.filter(p => p.estado === 'Vendido');
   // Ventas hechas desde que se empezó a llevar las cuentas y que todavía no se cobraron en ninguna.
-  const porCobrar = () => { const ini = D.cta.map(c => c.fecha_inicial).sort()[0]; return ini ? ven().filter(p => buena(p.fecha_venta) && p.fecha_venta >= ini).map(p => ({ p, m: r2(num(p.est_precio_venta) - sum(vig().filter(m => m.tipo === 'venta' && m.proyecto_id === p.id), m => m.monto_entra)) })).filter(x => x.m > 0.004) : []; };
+  const porCobrar = () => { const ini = D.cta.map(c => c.fecha_inicial).sort()[0]; return ini ? ven().filter(p => buena(p.fecha_venta) && p.fecha_venta >= ini).map(p => ({ p, m: r2(cfPrecioVentaReal(p) - sum(vig().filter(m => m.tipo === 'venta' && m.proyecto_id === p.id), m => m.monto_entra)) })).filter(x => x.m > 0.004) : []; };
   // Movimientos cuyo gasto ya no coincide con la bitácora (alguien lo editó o lo borró en Control Financiero).
   const descuadre = m => { if (!m.gasto_id || m.anulado) return ''; const p = proy(m.proyecto_id), g = p && (p.gastos || []).find(x => x.id === m.gasto_id); return !g ? 'Este gasto ya no está en la bitácora.' : Math.abs(num(g.monto) - num(m.monto_sale)) > 0.004 ? 'En la bitácora figura ' + F(g.monto) + '.' : ''; };
   const pend = () => porPagar().filter(x => !x.p.cuenta_destino), libre = () => caja('PEN') + caja('USD') * tc - sum(pend(), x => sol(num(x.p.monto), x.p.moneda)) - reemb();
@@ -9370,7 +9408,7 @@
   }
   function vPag() {
     const L = porPagar(), H = hoy(), rb = reembL();
-    return avisos() + '<div class="ks" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="m"><span>Te falta pagar</span><b>' + R(sum(pend(), x => sol(num(x.p.monto), x.p.moneda)) + reemb()) + '</b><small>En soles, con el dólar a ' + tc.toFixed(2) + '</small></div><div><span>Vencidos</span><b class="' + (L.some(x => buena(x.f) && x.f < H) ? 'bad' : '') + '">' + L.filter(x => buena(x.f) && x.f < H).length + '</b><small>Con fecha anterior a hoy</small></div></div><div class="bk"><h2>Pagos pendientes</h2>' + L.map(x => rw(esc(x.p.titulo), (buena(x.f) ? (x.f < H ? '<span class="bad">Venció el ' + fe(x.f) + '</span>' : 'Para el ' + fe(x.f)) : 'Sin fecha') + (x.p.mensual ? '. Cada mes' : '') + (x.p.cuenta_destino ? '. Es entre tus cuentas' : '') + (x.p.detalle ? '. ' + esc(x.p.detalle) : ''), F(x.p.monto, x.p.moneda), bt('pagar', x.p.id, 'Pagar', 'go') + bt('pend', x.p.id, 'Editar'))).join('') + rb.map(x => rw('Devolver a ' + esc(cfSocioNombre(x.s)), 'Gastos de ' + esc(x.p.nombre) + '. Se registra en Control Financiero', F(x.m), '<button>Abrir</button>', '', x.p.id)).join('') + (L.length + rb.length ? '' : '<p class="mu">No tienes nada pendiente.</p>') + '<p style="margin-top:14px">' + bt('pend', '', 'Agregar un pago') + '</p></div>';
+    return avisos() + '<div class="ks" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="m"><span>Te falta pagar</span><b>' + R(sum(pend(), x => sol(num(x.p.monto), x.p.moneda)) + reemb()) + '</b><small>En soles, con el dólar a ' + tc.toFixed(2) + '</small></div><div><span>Vencidos</span><b class="' + (L.some(x => buena(x.f) && x.f < H) ? 'bad' : '') + '">' + L.filter(x => buena(x.f) && x.f < H).length + '</b><small>Con fecha anterior a hoy</small></div></div><div class="bk"><h2>Pagos pendientes</h2>' + L.map(x => rw(esc(x.p.titulo), (buena(x.f) ? (x.f < H ? '<span class="bad">Venció el ' + fe(x.f) + '</span>' : 'Para el ' + fe(x.f)) : 'Sin fecha') + (x.p.mensual ? '. Cada mes' : '') + (x.p.cuenta_destino ? '. Es entre tus cuentas' : '') + (x.p.detalle ? '. ' + esc(x.p.detalle) : ''), F(x.p.monto, x.p.moneda), (cambioPago(x.p) !== null ? bt('alDia', x.p.proyecto_id, 'Ahora sería ' + F(cambioPago(x.p))) : '') + bt('pagar', x.p.id, 'Pagar', 'go') + bt('pend', x.p.id, 'Editar'))).join('') + rb.map(x => rw('Devolver a ' + esc(cfSocioNombre(x.s)), 'Gastos de ' + esc(x.p.nombre) + '. Se registra en Control Financiero', F(x.m), '<button>Abrir</button>', '', x.p.id)).join('') + (L.length + rb.length ? '' : '<p class="mu">No tienes nada pendiente.</p>') + '<p style="margin-top:14px">' + bt('pend', '', 'Agregar un pago') + '</p></div>';
   }
   function vSoc() {
     const f = masMeses(hoy(), meses), A = act().map(p => [p, proyecta(p, f)]), S = ven().map(p => [p, vendido(p)]), pc = (p, s) => { const x = (p.reparto || []).find(q => q.socio_id === s.id); return x ? num(x.pct) / 100 : 0; }, g = s => sum(cfProyectos, p => sum((p.gastos || []).filter(q => q.socio_id === s.id), q => q.monto));
@@ -9387,13 +9425,30 @@
   const val = i => { const e = $('dn_' + i); return e ? e.value.trim() : ''; }, mto = i => { const t = val(i).replace(/\s/g, ''); return t === '' ? 0 : /^(\d+|\d{1,3}(,\d{3})+)?(\.\d{0,2})?$/.test(t) && /\d/.test(t) ? r2(t.replace(/,/g, '')) : NaN; } /* 1250,50 se rechaza: sería ambiguo */, dec = i => { const t = val(i).replace(',', '.'); return t === '' ? 0 : /^\d*\.?\d+$/.test(t) ? Number(t) : NaN; };
   const cts = (mo, x) => D.cta.filter(c => (c.activa || c.id === x) && (!mo || c.moneda === mo)).map(c => [c.id, c.nombre + ': ' + F(saldo(c), c.moneda)]), pry = (L, x) => [...(x ? [['', x]] : []), ...L.map(p => [p.id, p.nombre])], MO = [['PEN', 'Soles'], ['USD', 'Dólares']];
   const cambioTC = (a, b, m) => a && b && a.moneda !== b.moneda ? r2(a.moneda === 'USD' ? m * tc : m / tc) : m, fOk = f => !buena(f) ? 'Revisa la fecha.' : f > hoy() ? 'La fecha no puede ser futura.' : (() => { const c = [cuenta(val('c')), cuenta(val('e'))].filter(Boolean).find(q => f < q.fecha_inicial); return c ? 'Es anterior al saldo inicial de ' + c.nombre + ' (' + fe(c.fecha_inicial) + '), que ya lo incluye.' : ''; })();
-  const NUEVO = 'dinero_', ins = (t, r) => db.dinero.insert(T[t], r), upd = (t, i, r) => db.dinero.update(T[t], i, r);
+  // Lo que queda por pagar de una venta. N es el inmueble tal como quedaría vendido.
+  const pagosVenta = N => { const u = cfUtilidadProyecto(N), ut = Math.max(0, u.utilidadNeta), L = [{ clave: 'venta:agente', titulo: 'Agente de ' + N.nombre, detalle: 'Comisión', monto: r2(u.agenteReal) }]; L.push({ clave: 'venta:impuesto', titulo: 'Impuesto de ' + N.nombre, detalle: 'Impuesto a la renta', monto: u.impuestoBitacora ? 0 : r2(u.impuestoReal) }); if (D.pag.some(g => g.activo && g.proyecto_id === N.id && g.clave === 'venta:socios')) L.push({ clave: 'venta:socios', titulo: 'Utilidad de los socios de ' + N.nombre, detalle: '', monto: r2(ut * cfSumReparto(N) / 100) }); else (N.reparto || []).forEach(q => L.push({ clave: 'venta:socio:' + q.socio_id, titulo: 'Utilidad de ' + cfSocioNombre(q.socio_id) + ' por ' + N.nombre, detalle: (Math.round(num(q.pct) * 100) / 100) + '% de la utilidad', monto: r2(ut * num(q.pct) / 100) })); return L; };
+  // Pagos de una venta que ya no coinciden con la utilidad actual (por ejemplo, se agregó un gasto después de vender).
+  const cambioPago = g => { if (!g.clave || pagadas(g)) return null; const p = proy(g.proyecto_id); if (!p || p.estado !== 'Vendido') return null; const x = pagosVenta(p).find(q => q.clave === g.clave); return x && Math.abs(x.monto - num(g.monto)) > .011 ? x.monto : null; };
+  const real3 = () => ({ real_precio_venta: val('m') === '' ? null : mto('m'), real_agente: val('g') === '' ? null : mto('g'), real_impuesto: !$('dn_t') || $('dn_t').disabled || val('t') === '' ? null : mto('t') }), malos = o => Object.values(o).some(v => v !== null && isNaN(v)), kvu = (a, b) => rw(a, '', b);
+  const ins = (t, r) => db.dinero.insert(T[t], r), upd = (t, i, r) => db.dinero.update(T[t], i, r);
   // cada formulario: título, campos(), revisa() → {e: error, s: [[cuenta, cambio]], x: texto}, guarda()
   const FM = {
-    menu: { t: '¿Qué quieres registrar?', h: () => '<div class="op">' + [['gasto', 'Pagué un gasto de un inmueble', 'Se anota en la bitácora y sale de la cuenta'], ['venta', 'Cobré una venta', 'El dinero entra a una cuenta'], ['pagar', 'Pagué un pendiente', 'Agente, cuotas, utilidad de los socios'], ['traspaso', 'Pasé dinero o cambié dólares', 'Entre tus propias cuentas'], ['deuda', 'Me prestaron dinero', 'Inversionista, banco o familia'], ['otro', 'Otra entrada o salida', 'Intereses ganados, retiros y demás']].map(o => '<button type="button" data-a="' + o[0] + '" data-i="">' + o[1] + '<small>' + o[2] + '</small></button>').join('') + '</div>' },
+    menu: { t: '¿Qué quieres registrar?', h: () => '<div class="op">' + [['gasto', 'Pagué un gasto de un inmueble', 'Se anota en la bitácora y sale de la cuenta'], ['vender', 'Vendí un inmueble', 'Fecha, precio, cobro y lo que queda por pagar'], ['venta', 'Cobré una venta', 'De un inmueble que ya figura como vendido'], ['pagar', 'Pagué un pendiente', 'Agente, cuotas, utilidad de los socios'], ['traspaso', 'Pasé dinero o cambié dólares', 'Entre tus propias cuentas'], ['deuda', 'Me prestaron dinero', 'Inversionista, banco o familia'], ['otro', 'Otra entrada o salida', 'Intereses ganados, retiros y demás']].map(o => '<button type="button" data-a="' + o[0] + '" data-i="">' + o[1] + '<small>' + o[2] + '</small></button>').join('') + '</div>' },
     gasto: { t: 'Pagué un gasto', h: () => se('p', '¿De qué inmueble?', pry(cfProyectos.filter(p => p.estado !== 'Vendido').concat(ven()))) + tx('m', '¿Cuánto? (S/)', '', 1) + tx('q', '¿En qué?', '', 0, 'Por ejemplo, pintura') + '<label for="dn_g">Categoría</label><select id="dn_g">' + [['Compra', CF_CATS_MONTO_COMPRA], ['Gastos de la compra', CF_CATS_COMPRA], ['Gastos posteriores', CF_CATS_POST.concat(CF_CATS_OTROS)], ['Impuesto', CF_CATS_IMPUESTO]].map(g => '<optgroup label="' + g[0] + '">' + g[1].map(c => '<option' + (c === 'Gastos de remodelación' ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</optgroup>').join('') + '</select>' + fd('f', 'Fecha', hoy()) + se('c', '¿De qué cuenta salió?', cts('PEN')) + '<p class="mu" style="margin-top:8px">Si lo pagó un socio de su bolsillo, regístralo en Control Financiero, como siempre.</p>',
       r: () => { const m = mto('m'), c = cuenta(val('c')); return { e: !(m > 0) ? 'Escribe el monto, por ejemplo 1,250.50.' : !val('q') ? 'Escribe en qué se gastó.' : !c ? 'Elige la cuenta.' : !c.socio_id ? 'En esa cuenta falta indicar quién figura como pagador. Edítala primero.' : fOk(val('f')), s: [[c, -m]], x: c && c.socio_id ? 'En la bitácora figurará pagado por ' + esc(cfSocioNombre(c.socio_id)) + '.' : '' }; },
       g: () => db.dinero.rpc('dinero_registrar_gasto', { p_proyecto: val('p'), p_cuenta: val('c'), p_fecha: val('f'), p_monto: mto('m'), p_categoria: val('g'), p_concepto: val('q') }) },
+    vender: { t: 'Lo vendí', b: 'Registrar la venta', h: i => { const L = cfProyectos.filter(p => p.estado !== 'Vendido'); if (!L.length) return '<p class="mu" style="margin-top:14px">No tienes inmuebles por vender.</p>'; const p = L.find(x => x.id === i) || L[0], u = cfUtilidadProyecto(p), pv = cfPrecioVentaReal(p); ac[1] = p.id;
+        return se('p', '¿Qué inmueble?', pry(L), p.id) + tx('m', '¿A cuánto se vendió? (S/)', pv ? nf(pv, 2) : '', 1) + '<p class="mu" style="margin-top:6px">Tu estimado de ' + F(p.est_precio_venta) + ' se conserva para comparar.</p>' + fd('f', 'Fecha de venta', hoy()) + se('e', '¿A qué cuenta entró?', [...cts('PEN'), ['', 'Todavía no entra']], (cts('PEN')[0] || [''])[0]) + tx('k', '¿Cuánto entró? (S/)', pv ? nf(pv, 2) : '', 1) + tx('g', 'Comisión del agente (S/)', nf(u.agenteReal, 2), 1) + (u.impuestoBitacora ? '<p class="mu" style="margin-top:14px">Impuesto a la renta: ya está en la bitácora, ' + F(u.impuestoBitacora) + '.</p>' : tx('t', 'Impuesto a la renta (S/)', nf(cfHayNum(p.real_impuesto) ? p.real_impuesto : calcularImpuestoGanancia(pv, u.compraReal || num(p.est_compra), num(p.est_impuesto_pct)), 2), 1)); },
+      r: i => { const p = proy(i); if (!p) return { e: 'Elige el inmueble.' }; const o = real3(), c = cuenta(val('e')), k = mto('k'), f = val('f'), e = malos(o) || !(o.real_precio_venta > 0) ? 'Revisa los montos, por ejemplo 1,250.50.' : !buena(f) || f > hoy() ? 'Revisa la fecha.' : buena(p.fecha_compra) && f < p.fecha_compra ? 'La venta no puede ser antes de la compra.' : c && !(k > 0) ? 'Escribe cuánto entró.' : c && k > o.real_precio_venta + .004 ? 'No puede entrar más que el precio de venta.' : c && f < c.fecha_inicial ? 'La venta es anterior al saldo inicial de ' + c.nombre + '. Elige Todavía no entra.' : cfSumReparto(p) !== 100 ? 'El reparto suma ' + cfSumReparto(p) + '%. Complétalo en el detalle del inmueble antes de vender.' : ''; if (e) return { e };
+        const N = { ...p, ...o, real_agente: o.real_agente || 0, estado: 'Vendido', fecha_venta: f }, x = vendido(N), df = o.real_precio_venta - num(p.est_precio_venta); return { e: '', s: c ? [[c, k]] : [], x: (Math.abs(df) > .5 ? kvu('Contra tu estimado', '<span class="' + (df < 0 ? 'bad' : 'ok') + '">' + R(Math.abs(df)) + (df < 0 ? ' menos' : ' más') + '</span>') : '') + kvu('Vuelve: capital más intereses', F(x.vuelve)) + kvu('Utilidad para los socios', '<span class="' + (x.u < 0 ? 'bad' : 'ok') + '">' + F(x.u) + '</span>') + '<strong style="display:block;margin-top:12px">Queda por pagar</strong>' + pagosVenta(N).filter(q => q.monto > 0).map(q => kvu(esc(q.titulo.replace(' por ' + p.nombre, '').replace(' de ' + p.nombre, '')), F(q.monto))).join('') }; },
+      g: i => { const p = proy(i), o = real3(); o.real_agente = o.real_agente || 0; const N = { ...p, ...o, estado: 'Vendido', fecha_venta: val('f') }, c = val('e'); return db.dinero.rpc('dinero_vender', { p_proyecto: i, p_fecha: val('f'), p_precio: o.real_precio_venta, p_agente: o.real_agente, p_impuesto: o.real_impuesto, p_cuenta: c || null, p_cobrado: c ? mto('k') : null, p_pagos: pagosVenta(N).filter(q => q.monto > 0) }); } },
+    desvender: { t: 'Deshacer la venta', b: 'Deshacer', h: i => { const p = proy(i), a = p.antes_de_vender || {}; return '<p style="margin-top:12px">' + esc(p.nombre) + ' vuelve a <strong>' + esc(a.estado || '') + '</strong>, con los montos que tenía antes de venderlo.</p><p class="mu" style="margin-top:8px">El cobro se anula y se quitan los pagos pendientes de esa venta. Si ya hiciste alguno de esos pagos, primero anúlalo en Cuentas.</p>'; }, r: i => ({ e: '', s: vig().filter(m => m.tipo === 'venta' && m.proyecto_id === i).map(m => [cuenta(m.cuenta_entra), -num(m.monto_entra)]) }), g: i => db.dinero.rpc('dinero_deshacer_venta', { p_proyecto: i }) },
+    reales: { t: 'Montos reales de la venta', h: i => { const p = proy(i), u = cfUtilidadProyecto(p), v = k => cfHayNum(p[k]) ? nf(p[k], 2) : ''; return '<p class="mu" style="margin-top:8px">' + esc(p.nombre) + '. Lo que dejes vacío sigue calculándose como siempre.</p>' + tx('m', 'Precio de venta (S/)', v('real_precio_venta'), 1, 'Estimado: ' + nf(p.est_precio_venta, 2)) + tx('g', 'Comisión del agente (S/)', v('real_agente'), 1, num(p.est_agente_pct) + '% del precio') + (u.impuestoBitacora ? '<p class="mu" style="margin-top:14px">Impuesto a la renta: ' + F(u.impuestoBitacora) + ', registrado en la bitácora. Para cambiarlo, edita ese gasto.</p>' : tx('t', 'Impuesto a la renta (S/)', v('real_impuesto'), 1, 'Todavía sin registrar')); },
+      r: i => { const p = proy(i), o = real3(); if (malos(o) || (o.real_precio_venta !== null && !(o.real_precio_venta > 0))) return { e: 'Revisa los montos, por ejemplo 1,250.50.' }; const N = { ...p, ...o }, a = cfUtilidadProyecto(p).utilidadNeta, b = cfUtilidadProyecto(N).utilidadNeta, G = D.pag.filter(g => g.activo && g.proyecto_id === i && g.clave), L = p.estado === 'Vendido' && G.length ? pagosVenta(N) : [], hechos = G.filter(g => pagadas(g) && L.some(q => q.clave === g.clave && Math.abs(q.monto - num(g.monto)) > .011)); return { e: '', x: kvu('Utilidad', F(a) + ' → ' + F(b)) + G.filter(g => !pagadas(g)).map(g => { const q = L.find(y => y.clave === g.clave); return q && Math.abs(q.monto - num(g.monto)) > .011 ? kvu(esc(g.titulo), F(g.monto) + ' → ' + F(q.monto)) : ''; }).join('') + (hechos.length ? '<p class="bad" style="margin-top:8px">Ya pagaste: ' + hechos.map(g => esc(g.titulo)).join(', ') + '. Ese pago no cambia.</p>' : '') }; },
+      g: i => { const p = proy(i), o = real3(); if (cfUtilidadProyecto(p).impuestoBitacora) o.real_impuesto = p.real_impuesto == null ? null : p.real_impuesto; return db.dinero.rpc('dinero_datos_venta', { p_proyecto: i, p_precio: o.real_precio_venta, p_agente: o.real_agente, p_impuesto: o.real_impuesto, p_pagos: p.estado === 'Vendido' ? pagosVenta({ ...p, ...o }) : [] }); } },
+    alDia: { t: 'Poner al día los pagos', b: 'Actualizar', h: i => '<p style="margin-top:12px">La utilidad de ' + esc(proy(i).nombre) + ' cambió después de venderlo. Estos pagos pendientes se actualizan:</p>' + D.pag.filter(g => g.activo && g.proyecto_id === i && cambioPago(g) !== null).map(g => rw(esc(g.titulo), '', F(g.monto) + ' → ' + F(cambioPago(g)))).join(''), r: () => ({ e: '' }), g: i => { const p = proy(i), n = k => p[k] == null ? null : num(p[k]); return db.dinero.rpc('dinero_datos_venta', { p_proyecto: i, p_precio: n('real_precio_venta'), p_agente: n('real_agente'), p_impuesto: n('real_impuesto'), p_pagos: pagosVenta(p) }); } },
+    socio: { t: i => cfSocioActivo(cfSocios.find(s => s.id === i)) ? 'Inactivar socio' : 'Activar socio', b: 'Guardar', h: i => { const s = cfSocios.find(x => x.id === i), a = cfSocioActivo(s), us = usoSocio(i); return '<p style="margin-top:12px"><strong>' + esc(s.nombre) + '</strong> ' + (a ? 'dejará de salir en las listas al registrar gastos, repartos y reembolsos.' : 'volverá a salir en las listas.') + '</p><p class="mu" style="margin-top:8px">Lo que ya tiene registrado no cambia.</p>' + (us ? '<p class="mu" style="margin-top:14px">No se puede eliminar porque ' + us + '.</p>' : '<p style="margin-top:16px">' + bt('sociox', i, 'Eliminar') + '</p>'); }, r: () => ({ e: '' }), g: i => db.saveSocioFinanciero({ id: i, activo: !cfSocioActivo(cfSocios.find(s => s.id === i)) }) },
+    sociox: { t: 'Eliminar socio', b: 'Eliminar', h: i => '<p style="margin-top:12px"><strong>' + esc(cfSocioNombre(i)) + '</strong> se borra de la lista. No tiene gastos, repartos ni cuentas. No se puede deshacer.</p>', r: () => ({ e: '' }), g: async i => { await carga(); const u = usoSocio(i); if (u) throw new Error('No se puede: el proyecto o la cuenta lo usa'); return db.dinero.remove('socios_financieros', i); } },
     venta: { t: 'Cobré una venta', h: i => { const L = porCobrar(), p = i || (L[0] && L[0].p.id), x = L.find(q => q.p.id === p); return (ven().length ? se('p', '¿Qué inmueble?', pry(ven()), p) : '') + tx('m', '¿Cuánto entró?', x ? nf(x.m, 2) : '', 1) + fd('f', 'Fecha', hoy()) + se('e', '¿A qué cuenta entró?', cts('PEN').concat(cts('USD'))) + '<p class="mu" style="margin-top:8px">Si no ves el inmueble, primero márcalo como Vendido en Control Financiero.</p>'; },
       r: () => { const m = mto('m'), c = cuenta(val('e')); return { e: !val('p') ? 'Elige el inmueble.' : !(m > 0) ? 'Escribe el monto, por ejemplo 1,250.50.' : !c ? 'Elige la cuenta.' : c.moneda === 'USD' ? 'Por ahora los cobros de ventas van en soles. Después registra el cambio a dólares.' : fOk(val('f')), s: [[c, m]] }; },
       g: () => ins('mov', { fecha: val('f'), tipo: 'venta', detalle: 'Venta de ' + proy(val('p')).nombre, cuenta_entra: val('e'), monto_entra: mto('m'), proyecto_id: val('p') }) },
@@ -9409,7 +9464,7 @@
     ajuste: { t: 'Cuadrar un saldo', h: () => se('c', '¿Qué cuenta?', cts()) + tx('m', '¿Cuánto hay de verdad?', '', 1) + '<p class="mu" style="margin-top:8px">La diferencia queda anotada como un ajuste, para que sepas de dónde salió.</p>',
       r: () => { const c = cuenta(val('c')), d = c ? r2(mto('m') - saldo(c)) : 0; return { e: !c ? 'Elige la cuenta.' : val('m') === '' || isNaN(mto('m')) ? 'Escribe el saldo.' : Math.abs(d) < .005 ? 'El saldo ya es igual.' : '', s: [[c, d]] }; },
       g: () => { const c = cuenta(val('c')), d = r2(mto('m') - saldo(c)); return ins('mov', { fecha: hoy(), tipo: 'ajuste', detalle: 'Ajuste de saldo', ...(d > 0 ? { cuenta_entra: c.id, monto_entra: d } : { cuenta_sale: c.id, monto_sale: -d }) }); } },
-    cuenta: { t: i => i ? 'Editar cuenta' : 'Agregar una cuenta', h: i => { const c = cuenta(i) || {}, us = D.mov.some(m => m.cuenta_sale === i || m.cuenta_entra === i); return tx('q', 'Nombre', c.nombre) + (us ? '<p class="mu" style="margin-top:14px">La moneda y el saldo inicial ya no se cambian porque la cuenta tiene movimientos. Usa Cuadrar un saldo.</p>' : se('o', 'Moneda', MO, c.moneda) + tx('m', 'Saldo inicial', c.id ? nf(c.saldo_inicial, 2) : '', 1) + fd('f', 'Fecha de ese saldo', c.fecha_inicial || hoy())) + se('s', '¿Quién figura como pagador en la bitácora?', [['', 'Por completar'], ...cfSocios.map(s => [s.id, s.nombre])], c.socio_id) + (i ? '<label class="chk"><input type="checkbox" id="dn_a"' + (c.activa ? ' checked' : '') + '> Mostrar al registrar</label>' : ''); },
+    cuenta: { t: i => i ? 'Editar cuenta' : 'Agregar una cuenta', h: i => { const c = cuenta(i) || {}, us = D.mov.some(m => m.cuenta_sale === i || m.cuenta_entra === i); return tx('q', 'Nombre', c.nombre) + (us ? '<p class="mu" style="margin-top:14px">La moneda y el saldo inicial ya no se cambian porque la cuenta tiene movimientos. Usa Cuadrar un saldo.</p>' : se('o', 'Moneda', MO, c.moneda) + tx('m', 'Saldo inicial', c.id ? nf(c.saldo_inicial, 2) : '', 1) + fd('f', 'Fecha de ese saldo', c.fecha_inicial || hoy())) + se('s', '¿Quién figura como pagador en la bitácora?', [['', 'Por completar'], ...cfSocios.filter(s => cfSocioActivo(s) || s.id === c.socio_id).map(s => [s.id, s.nombre])], c.socio_id) + (i ? '<label class="chk"><input type="checkbox" id="dn_a"' + (c.activa ? ' checked' : '') + '> Mostrar al registrar</label>' : ''); },
       r: i => { const o = $('dn_o'); return { e: !val('q') ? 'Escribe el nombre.' : D.cta.some(c => c.id !== i && c.nombre.toLowerCase() === val('q').toLowerCase()) ? 'Ya hay una cuenta con ese nombre.' : o && isNaN(mto('m')) ? 'Revisa el saldo.' : o && (!buena(val('f')) || val('f') > hoy()) ? 'Revisa la fecha.' : '' }; },
       g: i => { const r = { nombre: val('q'), socio_id: val('s') || null, ...($('dn_o') ? { moneda: val('o'), saldo_inicial: mto('m'), fecha_inicial: val('f') } : {}), ...(i ? { activa: $('dn_a').checked } : { sort_order: D.cta.length }) }; return i ? upd('cta', i, r) : ins('cta', r); } },
     deuda: { t: i => i ? 'Editar deuda' : 'Me prestaron dinero', h: i => { const d = D.deu.find(x => x.id === i) || {}, us = vig().some(m => m.deuda_id === i); return tx('q', '¿Quién te prestó?', d.nombre) + (us ? '' : se('o', 'Moneda', MO, d.moneda) + tx('m', '¿Cuánto?', d.id ? nf(d.capital, 2) : '', 1)) + tx('k', 'Interés al año (%)', d.id ? num(d.tasa) : '', 1) + fd('f', '¿Desde cuándo?', d.fecha || hoy()) + tx('z', 'Si fueron dólares, ¿a cuánto los cambiaste?', d.tc_ingreso || '', 1, 'Puedes completarlo después') + '<label>¿Para qué inmuebles?</label>' + act().concat(ven().filter(p => (d.proyecto_ids || []).includes(p.id))).map(p => '<label class="chk"><input type="checkbox" data-y="' + p.id + '"' + ((d.proyecto_ids || []).includes(p.id) ? ' checked' : '') + '> ' + esc(p.nombre) + '</label>').join('') + tx('n', 'Nota', d.nota) + (i ? '<p style="margin-top:14px">' + bt('quitard', i, 'Quitar esta deuda') + '</p>' : se('e', '¿A qué cuenta entró?', [['', 'Ya está incluido en mis saldos'], ...cts()])); },
@@ -9426,15 +9481,17 @@
     quitard: { t: 'Quitar deuda', b: 'Quitar', h: () => '<p style="margin-top:12px">Úsalo solo si se registró por error. Dejará de contarse como deuda. Si el dinero entró a una cuenta, anula también ese movimiento.</p>', r: () => ({ e: '' }), g: i => upd('deu', i, { activa: false }) },
     quitar: { t: 'Quitar pago', b: 'Quitar', h: () => '<p style="margin-top:12px">Dejará de salir en tus pendientes. Lo que ya pagaste se conserva.</p>', r: () => ({ e: '' }), g: i => upd('pag', i, { activo: false }) }
   };
-  function dlg() { let d = $('dnD'); if (d) return d; d = document.createElement('dialog'); d.id = 'dnD'; d.className = 'dn'; d.setAttribute('aria-labelledby', 'dnH'); document.body.appendChild(d); d.addEventListener('cancel', e => { if (guardando) e.preventDefault(); }); d.addEventListener('input', e => { if (ac && ac[0] === 'traspaso' && e.target.id === 'dn_m') { const c = cuenta(val('c')), e2 = cuenta(val('e')); if (c && e2 && c.moneda === e2.moneda) $('dn_n').value = val('m'); } previa(); }); d.addEventListener('focusin', e => { if (e.target.inputMode === 'decimal') e.target.select(); }); d.addEventListener('change', e => { const i = e.target.id; if (ac && ac[0] === 'pagar' && i === 'dn_i') return abre('pagar', e.target.value); if (ac && ac[0] === 'pagar' && i === 'dn_c') { const p = D.pag.find(q => q.id === val('i')); $('dn_m').value = nf(cambioTC({ moneda: p.moneda }, cuenta(val('c')), num(p.monto)), 2); } if (ac && ac[0] === 'venta' && i === 'dn_p') return abre('venta', e.target.value); previa(); }); d.addEventListener('click', clic); return d; }
+  function usoSocio(i) { if (D.cta.some(c => c.socio_id === i)) return 'figura como pagador en una cuenta'; const p = cfProyectos.find(q => (q.gastos || []).some(g => g.socio_id === i) || (q.reparto || []).some(r => r.socio_id === i) || JSON.stringify(q.reembolsos || {}).includes(i)); return p ? 'tiene registros en ' + esc(p.nombre) : ''; }
+  function dlg() { let d = $('dnD'); if (d) return d; d = document.createElement('dialog'); d.id = 'dnD'; d.className = 'dn'; d.setAttribute('aria-labelledby', 'dnH'); document.body.appendChild(d); d.addEventListener('cancel', e => { if (guardando) e.preventDefault(); }); d.addEventListener('input', e => { if (ac && ac[0] === 'traspaso' && e.target.id === 'dn_m') { const c = cuenta(val('c')), e2 = cuenta(val('e')); if (c && e2 && c.moneda === e2.moneda) $('dn_n').value = val('m'); }
+    if (ac && ac[0] === 'vender' && e.target.id === 'dn_m') { const p = proy(ac[1]), v = mto('m'); if (p && v > 0) { if (val('k') !== '') $('dn_k').value = nf(v, 2); if (!cfHayNum(p.real_agente)) $('dn_g').value = nf(v * num(p.est_agente_pct) / 100, 2); if ($('dn_t') && !cfHayNum(p.real_impuesto)) $('dn_t').value = nf(calcularImpuestoGanancia(v, cfUtilidadProyecto(p).compraReal || num(p.est_compra), num(p.est_impuesto_pct)), 2); } } previa(); }); d.addEventListener('focusin', e => { if (e.target.inputMode === 'decimal') e.target.select(); }); d.addEventListener('change', e => { const i = e.target.id; if (ac && ac[0] === 'pagar' && i === 'dn_i') return abre('pagar', e.target.value); if (ac && ac[0] === 'pagar' && i === 'dn_c') { const p = D.pag.find(q => q.id === val('i')); $('dn_m').value = nf(cambioTC({ moneda: p.moneda }, cuenta(val('c')), num(p.monto)), 2); } if (ac && (ac[0] === 'venta' || ac[0] === 'vender') && i === 'dn_p') return abre(ac[0], e.target.value); previa(); }); d.addEventListener('click', clic); return d; }
   function previa() { const p = $('dnP'); if (!ac || !p || !FM[ac[0]].r) return; let r; try { r = FM[ac[0]].r(ac[1]); } catch (e) { r = {}; } const L = (r.s || []).filter(x => x[0] && Math.abs(x[1]) > .004); p.innerHTML = L.map(x => rw(esc(x[0].nombre), '', F(saldo(x[0]), x[0].moneda) + ' → <span class="' + (saldo(x[0]) + x[1] < -.004 ? 'bad' : '') + '">' + F(saldo(x[0]) + x[1], x[0].moneda) + '</span>')).join('') + (L.some(x => saldo(x[0]) + x[1] < -.004 && x[1] < 0) ? '<p class="bad" style="margin-top:8px">La cuenta quedaría en negativo.</p>' : '') + (r.x ? '<p style="margin-top:8px">' + r.x + '</p>' : ''); p.hidden = !p.innerHTML; }
   function abre(a, i) { const f = FM[a]; if (!f || guardando) return; ac = [a, i || '']; const d = dlg(); d.innerHTML = '<h2 id="dnH">' + (typeof f.t === 'function' ? f.t(ac[1]) : f.t) + '</h2>' + f.h(ac[1]) + '<div class="pv" id="dnP" hidden></div><p class="er" id="dnE" role="alert"></p><div class="bt"><button type="button" data-x="1">Cancelar</button>' + (f.r ? '<button type="button" class="go" data-ok="1">' + (f.b || 'Guardar') + '</button>' : '') + '</div>'; if (!d.open) d.showModal(); d.scrollTop = 0; previa(); }
   async function guarda() {
     if (guardando || !ac) return; const f = FM[ac[0]], r = f.r(ac[1]); $('dnE').textContent = r.e || ''; if (r.e) return;
     if ((r.s || []).some(x => x[0] && x[1] < 0 && saldo(x[0]) + x[1] < -.004) && !confirm('La cuenta quedaría en negativo. ¿Guardar de todas formas?')) return;
     guardando = true; const b = document.querySelector('#dnD [data-ok]'); b.disabled = true; b.textContent = 'Guardando…';
-    try { await f.g(ac[1]); } catch (e) { console.error(e); guardando = false; b.disabled = false; b.textContent = f.b || 'Guardar'; $('dnE').textContent = 'No se guardó. ' + (/Faltan|cuenta|permiso|proyecto|vigente|bitácora|pagador/i.test(e && e.message || '') ? e.message + '.' : 'Revisa tu conexión y vuelve a intentar.'); return; }
-    guardando = false; ac = null; $('dnD').close(); showToast('Guardado ✓'); await carga(); pinta();
+    try { await f.g(ac[1]); } catch (e) { console.error(e); guardando = false; b.disabled = false; b.textContent = f.b || 'Guardar'; $('dnE').textContent = 'No se guardó. ' + (/Faltan|cuenta|permiso|proyecto|vigente|bitácora|pagador|Primero anula/i.test(e && e.message || '') ? e.message + '.' : 'Revisa tu conexión y vuelve a intentar.'); return; }
+    guardando = false; ac = null; $('dnD').close(); showToast('Guardado ✓'); try { await carga(); } catch (e) { console.error(e); showToast('Se guardó, pero no se pudo actualizar la pantalla. Recarga el app.'); } pinta(); if ($('view-financiero').style.display === 'block') { cfRenderResumen(); cfRenderProyectos(); cfRenderDetalle(); cfRenderSocios(); cfRenderPrestamos(); }
   }
   function clic(e) {
     const b = e.target.closest('button'), p = e.target.closest('[data-p]');
@@ -9446,6 +9503,10 @@
     const [s, ti, pr, t, fi, a, b, c, d] = await Promise.all([db.listSociosFinancieros(), db.listTitulares(), db.listProyectosFinancieros(), db.listTiposCambioFinanciero(), db.listFichas(), db.dinero.list(T.cta, 'sort_order', true), db.dinero.list(T.deu, 'sort_order', true), db.dinero.list(T.pag, 'created_at', true), db.dinero.list(T.mov, 'fecha', false)]);
     if (n !== sesion) return; cfSocios = s; cfTitulares = ti; cfProyectos = pr; cfTiposCambio = t; D = { cta: a, deu: b.filter(x => x.activa), pag: c, fic: fi, mov: d.sort((x, y) => y.fecha.localeCompare(x.fecha) || (y.created_at || '').localeCompare(x.created_at || '')) }; if (!tc) tc = tcBase(); falta = false;
   }
+  // Abre un formulario de Dinero desde otras pantallas (detalle del inmueble, lista de socios).
+  window.dnAbre = async function (a, i, campo) { if (guardando) return; try { await carga(); } catch (e) { console.error(e); showToast('No se pudo abrir. Revisa tu conexión.'); return; } abre(a, i); const c = campo && $('dn_' + campo); if (c) c.focus(); };
+  // Marcar Vendido desde la lista de estados también pasa por "Lo vendí"; volver atrás, por "Deshacer la venta".
+  const oEst = window.cfCambiarEstadoProyecto; window.cfCambiarEstadoProyecto = function (pid, n) { const p = proy(pid); if (db.dinero && p && ((n === 'Vendido' && p.estado !== 'Vendido') || (n !== 'Vendido' && p.antes_de_vender))) { cfRenderProyectos(); if (cfCurrentProyectoId === pid) cfRenderDetalle(); return dnAbre(n === 'Vendido' ? 'vender' : 'desvender', pid); } return oEst.apply(this, arguments); };
   window.showDineroView = async function () {
     if (!currentUser || currentUser.role !== 'socio') return;
     ['view-dashboard', 'view-ficha', 'view-pipeline', 'view-cartera', 'view-financiero', 'view-dashboard-resultados', 'view-solicitudes', 'view-auth'].forEach(i => { const e = $(i); if (e) e.style.display = 'none'; });
@@ -9460,6 +9521,67 @@
   if (currentUser && currentUser.role === 'socio' && $('moduleCardDinero')) $('moduleCardDinero').style.display = ''; // si la sesión ya estaba lista
   // Al ir a cualquier otra pantalla se oculta Dinero; las funciones originales no cambian.
   ['goDashboard', 'showFichaView', 'showPipelineView', 'showCarteraView', 'showFinancieroView', 'showResultadosView', 'showSolicitudesView', 'showAuthPanel'].forEach(n => { const o = window[n]; if (typeof o !== 'function') return; window[n] = function () { V.style.display = 'none'; const d = $('dnD'); if (d && d.open && !guardando) d.close(); if (n === 'showAuthPanel') { sesion++; D = { cta: [], deu: [], pag: [], mov: [], fic: [] }; V.innerHTML = ''; } const c = $('moduleCardDinero'); if (c && n === 'goDashboard') c.style.display = currentUser && currentUser.role === 'socio' ? '' : 'none'; return o.apply(this, arguments); }; });
+})();
+</script>
+<!-- ===== PARTE 2: menú y resumen de Resultados. Solo lee y navega: no guarda nada. ===== -->
+<script>
+(function () {
+  'use strict';
+  const $ = i => document.getElementById(i), esc = v => escapeHtml(v == null ? '' : String(v)).replace(/"/g, '&quot;').replace(/'/g, '&#39;'), num = v => Number(v) || 0, sum = (L, h) => L.reduce((a, x) => a + num(h(x)), 0);
+  const nf = (n, k) => num(n).toLocaleString('es-PE', { minimumFractionDigits: k, maximumFractionDigits: k }), R = n => (Math.round(num(n)) < 0 ? '−' : '') + 'S/\u00a0' + nf(Math.abs(Math.round(num(n))), 0), pc = n => num(n).toFixed(1) + '%', buena = f => /^20\d\d-\d\d-\d\d$/.test(f || ''), fe = f => f.slice(8) + '/' + f.slice(5, 7) + '/' + f.slice(0, 4);
+
+  /* ---- menú ---- */
+  const IC = { ini: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', fic: 'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7', inm: 'M5 21V4h9v17M14 9h5v12M3 21h18M8 8h3M8 12h3M8 16h3', din: 'M3 6h18v13H3zM3 10h18M7 15h4', rst: 'M4 20V10M10 20V4M16 20v-8M21 20H3' };
+  const IT = [['ini', 'Inicio'], ['fic', 'Fichas'], ['inm', 'Inmuebles', 1], ['din', 'Dinero', 1], ['rst', 'Resultados', 1]];
+  const m = document.createElement('nav'); m.id = 'lbMenu'; m.className = 'no-print'; m.setAttribute('aria-label', 'Menú principal'); document.body.appendChild(m);
+  let en = 'ini';
+  function menu() { const ok = !!currentUser; document.body.classList.toggle('lb-on', ok); m.innerHTML = ok ? IT.filter(x => !x[2] || currentUser.role === 'socio').map(x => '<button type="button" data-m="' + x[0] + '"' + (x[0] === en ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC[x[0]] + '"/></svg>' + x[1] + '</button>').join('') : ''; }
+  m.addEventListener('click', async e => {
+    const b = e.target.closest('[data-m]'); if (!b) return; const k = b.dataset.m;
+    goDashboard(); // siempre se sale por Inicio, el mismo camino de hoy (así la ficha abierta se cierra igual que siempre)
+    if (k === 'ini') window.scrollTo(0, 0);
+    if (k === 'fic') { en = 'fic'; menu(); const s = $('searchBox'); if (s) window.scrollTo(0, s.getBoundingClientRect().top + window.scrollY - 150); }
+    if (k === 'inm') { const p = showFinancieroView(); window.scrollTo(0, 0); await p; if ($('view-financiero').style.display === 'block' && cfCurrentTab === 'resumen') cfShowTab('proyectos'); }
+    if (k === 'din') { showDineroView(); } if (k === 'rst') { showResultadosView(); window.scrollTo(0, 0); }
+  });
+  [['goDashboard', 'ini'], ['showFichaView', 'fic'], ['showPipelineView', ''], ['showCarteraView', ''], ['showFinancieroView', 'inm'], ['showResultadosView', 'rst'], ['showDineroView', 'din'], ['showSolicitudesView', ''], ['showAuthPanel', '']].forEach(x => { const o = window[x[0]]; if (typeof o !== 'function') return; window[x[0]] = function () { en = x[1]; const r = o.apply(this, arguments); if (x[0] === 'showAuthPanel') { document.body.classList.remove('lb-on'); m.innerHTML = ''; } else menu(); return r; }; });
+  // En el celular el menú se esconde mientras se escribe, para no tapar el teclado.
+  const esc2 = e => /^(INPUT|TEXTAREA)$/.test(e.tagName) && !/^(checkbox|radio|range|button|file|date)$/.test(e.type); document.addEventListener('focusin', e => document.body.classList.toggle('lb-escribe', esc2(e.target))); document.addEventListener('focusout', () => document.body.classList.remove('lb-escribe'));
+  // Seguimiento ya no se usa: se oculta su tarjeta. El módulo y sus datos siguen intactos.
+  document.querySelectorAll('#view-dashboard .module-card').forEach(c => { if ((c.getAttribute('onclick') || '').indexOf('showPipelineView') === 0) c.style.display = 'none'; });
+
+  /* ---- resumen de Resultados: usa cfUtilidadProyecto, la misma fórmula de Control Financiero ---- */
+  const st = { an: null, so: '', or: 'u' }, V = $('view-dashboard-resultados'), caja = document.createElement('div'); caja.id = 'resMas'; caja.className = 'dn'; V.parentNode.insertBefore(caja, V); caja.style.display = 'none';
+  const ver = () => { caja.style.display = V.style.display === 'block' ? 'block' : 'none'; }; new MutationObserver(ver).observe(V, { attributes: true, attributeFilter: ['style'] });
+  // Si la fecha de venta está mal escrita, se usa el último pago de su préstamo solo para saber el año.
+  const fv = p => buena(p.fecha_venta) ? p.fecha_venta : ((p.prestamos || []).flatMap(l => (l.pagos || []).map(q => q.fecha)).filter(buena).sort().pop() || '');
+  function resumen() {
+    const T = cfProyectos.filter(p => p.estado === 'Vendido').map(p => { const u = cfUtilidadProyecto(p), pv = cfPrecioVentaReal(p), ev = num(p.est_precio_venta), g = sum(p.gastos || [], x => x.monto), et = num(p.est_compra) + num(p.est_gastos_compra) + num(p.est_gastos_post); return { p, u: u.utilidadNeta, x: u, pv, g, i: u.interesesReal, ro: g ? u.utilidadNeta / g * 100 : 0, d: resDiasVenta(p), f: fv(p), es: ev - ev * num(p.est_agente_pct) / 100 - calcularImpuestoGanancia(ev, num(p.est_compra), num(p.est_impuesto_pct)) - et - u.interesesReal }; });
+    const AN = [...new Set(T.map(t => t.f.slice(0, 4)).filter(Boolean))].sort().reverse(); if (st.an === null) st.an = AN[0] || ''; if (st.an && !AN.includes(st.an)) st.an = '';
+    const S = cfSocios.filter(s => T.some(t => (t.p.reparto || []).some(r => r.socio_id === s.id && num(r.pct) > 0))); if (st.so && !S.some(s => s.id === st.so)) st.so = '';
+    const pt = t => { if (!st.so) return 1; const r = (t.p.reparto || []).find(x => x.socio_id === st.so); return r ? num(r.pct) / 100 : 0; }, Z = T.filter(t => (!st.an || t.f.slice(0, 4) === st.an) && pt(t) > 0), me = t => t.u * pt(t), U = sum(Z, me), G = sum(Z, t => t.g), P = sum(Z, t => t.pv), I = sum(Z, t => t.i), D = Z.filter(t => t.d), kd = sum(D, t => t.g * t.d), nom = st.so ? cfSocioNombre(st.so) : '';
+    const o = (a, b, s) => '<option value="' + esc(a) + '"' + (a === s ? ' selected' : '') + '>' + esc(b) + '</option>';
+    let h = '<div class="top"><h1>Resultados</h1><div class="fl"><label>Año de venta<select id="rmA">' + AN.map(a => o(a, a, st.an)).join('') + o('', 'Todos los años', st.an) + '</select></label><label>Socio<select id="rmS">' + o('', 'Todos los socios', st.so) + S.map(s => o(s.id, s.nombre, st.so)).join('') + '</select></label></div></div>';
+    if (!Z.length) { caja.innerHTML = h + '<p class="mu">Sin ventas con ese filtro.</p>'; return; }
+    h += '<div class="ks">' + [[nom ? 'Ganó ' + esc(nom) : 'Utilidad total', R(U), R(U / Z.length) + ' por inmueble', 'm'], ['Vendiste', Z.length + (Z.length > 1 ? ' inmuebles' : ' inmueble'), 'Por ' + R(P)], ['Ganancia sobre lo invertido', pc(G ? sum(Z, t => t.u) / G * 100 : 0), 'Invertiste ' + R(G)], ['Días en vender', D.length ? Math.round(sum(D, t => t.d) / D.length) : 'Sin datos', kd ? 'Rinde ' + Math.round(sum(D, t => t.u) * 365 / kd * 100) + '% al año' : '']].map(k => '<div class="' + (k[3] || '') + '"><span>' + k[0] + '</span><b>' + k[1] + '</b><small>' + k[2] + '</small></div>').join('') + '</div>';
+    const be = Z.slice().sort((a, b) => b.ro - a.ro), ra = D.slice().sort((a, b) => a.d - b.d)[0];
+    h += '<p style="margin-top:18px;font-size:17px">Volvieron <b>' + R(G + I + sum(Z, t => Math.min(0, t.u))) + '</b>, que son el capital más ' + R(I) + ' de intereses. Se repartieron <b>' + R(sum(Z, t => Math.max(0, t.u))) + '</b> entre los socios.' + (Z.length > 1 ? '<br>El más rentable fue <b>' + esc(be[0].p.nombre) + '</b> (' + pc(be[0].ro) + ') y el que menos, <b>' + esc(be[be.length - 1].p.nombre) + '</b> (' + pc(be[be.length - 1].ro) + ').' + (ra ? ' El más rápido: <b>' + esc(ra.p.nombre) + '</b>, en ' + ra.d + ' días.' : '') : '') + '</p>';
+    const O = Z.slice().sort((a, b) => st.or === 'u' ? me(b) - me(a) : st.or === 'r' ? b.ro - a.ro : (a.d || 1e9) - (b.d || 1e9)), va = t => st.or === 'u' ? me(t) : st.or === 'r' ? t.ro : t.d || 0, mx = Math.max(1, ...O.map(va));
+    h += '<div class="bk"><div class="top"><div><h2>Inmueble por inmueble</h2><p class="mu">Toca cualquier parte de la fila para abrirlo.</p></div><div class="fl"><label>Ordenar por<select id="rmO">' + o('u', 'Más utilidad', st.or) + o('r', 'Más rentable', st.or) + o('d', 'Más rápido', st.or) + '</select></label></div></div><div class="pj p3 h"><span>Inmueble</span><span></span><span class="n">Invertido</span><span class="n">' + (nom ? 'Su parte' : 'Utilidad') + '</span><span class="n">Días</span></div>' + O.map(t => '<div class="pj p3" data-p="' + t.p.id + '"><span><button class="lk">' + esc(t.p.nombre) + '</button><small>Vendido a ' + R(t.pv) + (buena(t.p.fecha_venta) ? ', ' + fe(t.p.fecha_venta) : ', fecha por corregir') + '</small></span><i style="width:' + Math.max(1, va(t) / mx * 100) + '%"></i><b><em>Invertido</em>' + R(t.g) + '</b><b class="' + (t.u < 0 ? 'bad' : 'ok') + '"><em>' + (nom ? 'Su parte' : 'Utilidad') + '</em>' + R(me(t)) + '<small>' + pc(t.ro) + '</small></b><b><em>Días en vender</em>' + (t.d || 'Sin dato') + '</b></div>').join('') + '</div>';
+    const q = {}; Z.forEach(t => { if (t.f) { const k = t.f.slice(0, 4) + '-T' + Math.ceil(num(t.f.slice(5, 7)) / 3); q[k] = (q[k] || 0) + me(t); } }); const K = Object.keys(q).sort(), ks = []; if (K.length) for (let y = num(K[0].slice(0, 4)), c = num(K[0][6]), f = K[K.length - 1]; y + '-T' + c <= f; c === 4 ? (y++, c = 1) : c++) ks.push(y + '-T' + c); const qm = Math.max(1, ...ks.map(k => q[k] || 0));
+    const so = {}; Z.forEach(t => (t.p.reparto || []).forEach(r => { so[r.socio_id] = (so[r.socio_id] || 0) + t.u * num(r.pct) / 100; })); const E = Object.entries(so).filter(e => Math.abs(e[1]) > .5).sort((a, b) => b[1] - a[1]), em = Math.max(1, ...E.map(e => e[1]));
+    h += '<div class="g2 bk"><div><h2>Utilidad por trimestre</h2><div class="tq">' + ks.map(k => '<div>' + (q[k] ? Math.round(q[k] / 1000) + ' mil' : '0') + '<i style="height:' + Math.max(0, (q[k] || 0) / qm * 125) + 'px"></i></div>').join('') + '</div><div class="tl">' + ks.map(k => '<span>' + k.slice(5) + ' ' + k.slice(2, 4) + '</span>').join('') + '</div></div><div><h2>Cuánto ganó cada socio</h2>' + E.map(e => '<div class="sb"' + (st.so && st.so !== e[0] ? ' style="opacity:.45"' : '') + '><span>' + esc(cfSocioNombre(e[0])) + '</span><i style="width:' + Math.max(1, e[1] / em * 100) + '%"></i><b>' + R(e[1]) + '</b></div>').join('') + '</div></div>';
+    const C = [['Compra', sum(Z, t => t.x.compraReal), '#0A2545'], ['Gastos de compra', sum(Z, t => t.x.gCompraReal), '#3f7cac'], ['Gastos posteriores', sum(Z, t => t.x.gPostReal), '#6fa8a0'], ['Agente', sum(Z, t => t.x.agenteReal), '#8a5a83'], ['Impuesto', sum(Z, t => t.x.impuestoReal), '#b86f3c'], ['Intereses', I, '#8d99a6'], ['Utilidad', sum(Z, t => t.u), '#C9A227']];
+    h += '<div class="bk"><h2>A dónde se fue cada sol de la venta</h2><div class="br">' + C.map(c => '<i style="width:' + Math.max(0, c[1] / P * 100) + '%;background:' + c[2] + '" title="' + c[0] + ': ' + R(c[1]) + '"></i>').join('') + '</div><div class="ks">' + C.map(c => '<div style="padding:10px 14px"><span style="font-size:14px"><u style="display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;background:' + c[2] + '"></u>' + c[0] + '</span><b style="font-size:19px">' + pc(P ? c[1] / P * 100 : 0) + '</b><small>' + R(c[1]) + '</small></div>').join('') + '</div></div>';
+    const te = sum(Z, t => t.es), tr = sum(Z, t => t.u), W = Z.map(t => [t.p, t.u - t.es]).sort((a, b) => b[1] - a[1]), Y = AN.slice().reverse().map(y => { const L = T.filter(t => t.f.slice(0, 4) === y && pt(t) > 0); return { y, n: L.length, u: sum(L, me), t: sum(L, t => t.u), g: sum(L, t => t.g) }; }), mal = T.filter(t => !buena(t.p.fecha_venta));
+    const rw = (a, b, c, p) => '<div class="rw ' + (c || '') + '"' + (p ? ' data-p="' + p + '"' : '') + '><div>' + a + '</div><b>' + b + '</b></div>';
+    h += '<div class="g2 bk"><div><h2>¿Salió como lo calculaste?</h2><p class="mu">Lo que estimaste contra lo que pasó. En las ventas antiguas el precio es el mismo, porque el app guardaba uno solo.</p>' + rw('Estimada', R(te)) + rw('Real', R(tr)) + rw(tr >= te ? 'Mejor por' : 'Peor por', '<span class="' + (tr >= te ? 'ok' : 'bad') + '">' + R(Math.abs(tr - te)) + '</span>', 't') + '<details style="margin-top:10px"><summary style="cursor:pointer;min-height:44px;line-height:44px;font-weight:600">Ver por inmueble</summary>' + W.map(w => rw(esc(w[0].nombre), '<span class="' + (w[1] < 0 ? 'bad' : 'ok') + '">' + (w[1] >= 0 ? '+' : '') + R(w[1]) + '</span>', '', w[0].id)).join('') + '</details></div><div><h2>Año contra año</h2><table class="ay"><tr><td></td>' + Y.map(y => '<th>' + y.y + '</th>').join('') + '</tr><tr><td>Vendidos</td>' + Y.map(y => '<td>' + y.n + '</td>').join('') + '</tr><tr><td>' + (nom ? 'Ganó ' + esc(nom) : 'Utilidad') + '</td>' + Y.map(y => '<td>' + R(y.u) + '</td>').join('') + '</tr><tr><td>Invertido</td>' + Y.map(y => '<td>' + R(y.g) + '</td>').join('') + '</tr><tr><td>Ganancia sobre lo invertido</td>' + Y.map(y => '<td><b>' + pc(y.g ? y.t / y.g * 100 : 0) + '</b></td>').join('') + '</tr></table>' + mal.map(t => '<p class="mu" style="margin-top:10px">Corrige la fecha de venta de ' + esc(t.p.nombre) + '. ' + (t.f ? 'Por ahora cuenta en ' + t.f.slice(0, 4) + ', por el pago de su préstamo.' : 'Por ahora no cuenta en ningún año.') + '</p>').join('') + '</div></div>';
+    caja.innerHTML = h + '<p class="mu" style="margin-top:30px">Más abajo sigue tu tablero de siempre, con todos sus filtros.</p>';
+  }
+  const o1 = window.resRender; window.resRender = function () { const r = o1.apply(this, arguments); try { resumen(); } catch (e) { console.error(e); caja.innerHTML = ''; } return r; };
+  caja.addEventListener('change', e => { const i = e.target.id; if (i === 'rmA') st.an = e.target.value; else if (i === 'rmS') st.so = e.target.value; else if (i === 'rmO') st.or = e.target.value; else return; const y = window.scrollY; resumen(); window.scrollTo(0, y); const f = $(i); if (f) f.focus({ preventScroll: true }); });
+  caja.addEventListener('click', e => { const p = e.target.closest('[data-p]'); if (p) { resAbrirDetalle(p.dataset.p); window.scrollTo(0, 0); } });
+  menu(); ver();
 })();
 </script>
 
