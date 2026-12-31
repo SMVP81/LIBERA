@@ -966,6 +966,7 @@
      Si algo fallara, a los 8 segundos se muestra igual. */
   @media screen { body:not(.lb-listo) [id^="view-"]:not(#view-dashboard) { display:none; } body:not(.lb-listo) #view-dashboard { opacity:0; pointer-events:none; height:0; overflow:hidden; padding:0; animation:lbVer 0s linear 8s forwards; } body:not(.lb-listo)::after { content:'Cargando…'; position:fixed; left:0; right:0; top:45vh; text-align:center; font:16px Arial, sans-serif; color:#5A6B80; animation:lbFuera 0s linear 8s forwards; } }
   @keyframes lbVer { to { opacity:1; pointer-events:auto; height:auto; overflow:visible; padding:26px 20px 60px; } } @keyframes lbFuera { to { visibility:hidden; } }
+  #view-dashboard-resultados.res-cargando { visibility:hidden; height:0; overflow:hidden; } #resMas:has(+ .res-cargando) > * { display:none; } #resMas:has(+ .res-cargando)::after { content:'Cargando…'; font:16px Arial, sans-serif; color:#5A6B80; }
   #view-financiero.cf-cargando .cf-subview { display:none !important; } #view-financiero.cf-cargando::after { content:'Cargando…'; display:block; padding:24px 4px; font:16px Arial, sans-serif; color:#5A6B80; }
   /* ===== Estimado vs. Real: las dos columnas con el mismo peso ===== */
   @media screen {
@@ -5453,6 +5454,13 @@
     document.getElementById('view-dashboard-resultados').style.display = 'block';
     document.getElementById('appbarActions').innerHTML =
       '<button class="btn btn-outline" onclick="goDashboard()">← Inicio</button>';
+    // Los filtros se ponen al entrar (no al terminar de cargar). Si los datos ya
+    // están en memoria se pintan al instante; si no, "Cargando…" y nunca el tablero vacío.
+    const hoy = new Date(), vr = document.getElementById('view-dashboard-resultados');
+    const listo = cfProyectos.length && cfProyectos.every(p => !p.ficha_id || cfFichaLabels[p.ficha_id]);
+    resState = { anio: hoy.getFullYear(), mes: hoy.getMonth() + 1, anioCompra: 'Todos', socio: 'Todos', estado: 'Todos', distrito: 'Todos', titular: 'Todos' };
+    vr.classList.toggle('res-cargando', !listo);
+    if (listo) resRender();
     try {
       cfSocios = await db.listSociosFinancieros();
       cfTitulares = await db.listTitulares();
@@ -5463,8 +5471,7 @@
       showToast('No se pudo cargar el Dashboard de Resultados.');
       cfSocios = []; cfTitulares = []; cfProyectos = [];
     }
-    const hoy = new Date();
-    resState = { anio: hoy.getFullYear(), mes: hoy.getMonth() + 1, anioCompra: 'Todos', socio: 'Todos', estado: 'Todos', distrito: 'Todos', titular: 'Todos' };
+    vr.classList.remove('res-cargando');
     resRender();
   }
 
