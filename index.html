@@ -1003,7 +1003,7 @@
   @media screen and (max-width:900px) { body:not(.pdf-export-mode) #sheet table.fin input.line-label { font-size:14px; letter-spacing:-.25px; } }
   /* montos reales: se escriben en la misma tabla */
   .rl-n { display:block; font-size:13px; color:#5A6B80; } #view-financiero #cfDetalleFinTable td:nth-child(3) .cf-est-input:hover { background:#fff; } #cfDetalleFinTable td:nth-child(3) .cf-est-input:disabled { opacity:.55; } #view-financiero #cfDetalleFinTable td:nth-child(3) .cf-real-btn { display:block; margin-left:auto; padding:4px 0 0; font-size:13px; min-height:28px; }
-  #view-financiero #cfResumenTable .rs6 { display:block; white-space:nowrap; font-size:13px; color:#5A6B80; font-weight:normal; }
+  #view-financiero #cfResumenTable .rs6, #view-financiero #cfSociosTable .rs6 { display:block; white-space:nowrap; font-size:13px; color:#5A6B80; font-weight:normal; }
   /* ===== Ventanas antiguas con el mismo diseño que las nuevas (solo pantalla) ===== */
   @media screen {
     .pipeline-modal-overlay .pipeline-modal { max-width:520px; box-sizing:border-box; border-radius:16px; padding:24px; font-size:16px; color:#0A2545; box-shadow:0 18px 50px rgba(10,37,69,.28); } .pipeline-modal-overlay .pipeline-modal.inf-modal { max-width:760px; }
@@ -1028,7 +1028,9 @@
   .dn table.ay small { display:block; color:var(--mut); font-size:14px; font-weight:normal; } .dn table.ay tr.t td { font-weight:bold; border-top:2px solid #0A2545; border-bottom:0; } .dn table.ay button.nn { min-width:48px; padding:4px 10px; font-size:17px; font-weight:bold; } .dn table.ay td.mu { text-align:left; } .dn table.cv td:first-child { min-width:96px; } .dn .ox { overflow-x:auto; } .dn table.cv td.nb { white-space:normal; text-align:left; padding:0 0 12px; font-size:15px; color:var(--mut); } .dn table.cv tr.sn td { border-bottom:0; }
   .dn .ks.k3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
   @media (max-width:900px) { .dn .ks.k3 { grid-template-columns:repeat(2,minmax(0,1fr)); } .dn .ks.k3 > div:last-child { grid-column:1/-1; } .dn .pj.p5.h, .dn .pj.p4.h { display:none; } .dn .pj.p5 { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 12px; padding:16px 0; } .dn .pj.p5 > span:first-child { grid-column:1/-1; } .dn .pj.p4 { grid-template-columns:repeat(3,auto); justify-content:space-between; align-items:start; gap:8px 10px; padding:14px 0; } .dn .pj.p4 > span:first-child { grid-column:1/-1; } .dn .pj.p5 b, .dn .pj.p4 b { text-align:left; } .dn .pj.p5 em, .dn .pj.p4 em { display:block; font-style:normal; font-weight:normal; font-size:13.5px; color:var(--mut); } #resMas .tabs { gap:0; } #resMas .tabs { justify-content:space-between; } #resMas .tabs button { padding:8px 3px; font-size:14.5px; } .dn table.ay td, .dn table.ay th { padding-left:8px; } }
-  @media print { #lbMenu, #resMas { display:none !important; } }
+  #fichaComprada { max-width:960px; margin:16px auto 0; padding:14px 18px; background:#FFF8E1; border-radius:12px; color:#0A2545; font-size:15px; line-height:1.5; } #fichaComprada button { text-align:left; border:0; background:none; padding:6px 0; font:inherit; font-weight:bold; color:#7A5A12; text-decoration:underline; cursor:pointer; min-height:40px; }
+  @media (max-width:900px) { #fichaComprada { margin:12px 14px 0; } }
+  @media print { #lbMenu, #resMas, #fichaComprada { display:none !important; } }
   @media screen { #view-financiero, #view-dashboard-resultados { padding:22px 24px 40px; } #resMas { margin-top:20px; } }
   @media screen and (min-width:1280px) { #resMas { margin-left:24px; margin-right:24px; max-width:none; } }
   @media screen and (max-width:900px) { #view-financiero, #view-dashboard-resultados { padding:16px 14px 30px; } #view-financiero .cf-grid2 > div { min-width:0; } #resMas { margin:0; border-radius:0; } }
@@ -1153,6 +1155,7 @@
 
   <!-- ============ FICHA EDITOR ============ -->
   <div id="view-ficha">
+    <div id="fichaComprada" class="no-print" style="display:none"></div>
     <div class="page-outer">
       <div class="sheet" id="sheet">
 
@@ -3770,10 +3773,13 @@
       '<td><input class="cf-est-input" type="text" value="' + formatAmt(-estImpuesto) + '" onchange="cfCambiarImpuestoMonto(\'' + p.id + '\', this.value)" /></td>' +
       '<td>' + celdaReal('real_impuesto', -u.impuestoReal, 'Quitar') + '</td></tr>';
     fin += row('Intereses', 0, -(u.interesesReal - u.dolarFondo), u.interesesReal ? 'calculado de los préstamos vinculados →' : 'sin préstamos vinculados');
-    if (db.dinero && cfEnUsd(p) && (p.prestamos || []).length) fin += '<tr><td>Dólar del préstamo<span class="calc-tag">' + (p.prestamos.some(x => Number(x.usd_tc) > 0) ? 'el fondo recupera sus dólares' : 'el préstamo vuelve en soles') + '</span></td><td></td><td>' + cfFmtN(u.dolarFondo ? -u.dolarFondo : 0) + '<br><button type="button" class="cf-real-btn" onclick="dnAbre(\'fondousd\', \'' + p.id + '\')">' + (p.prestamos.some(x => Number(x.usd_tc) > 0) ? 'Cambiar' : 'Pasarlo a dólares') + '</button></td></tr>';
+    if (db.dinero && cfEnUsd(p) && (p.prestamos || []).length) fin += '<tr><td>Diferencia por el dólar<span class="calc-tag">' + (p.prestamos.some(x => Number(x.usd_tc) > 0) ? 'quien prestó recupera sus dólares' : 'quien prestó recupera sus soles') + '</span></td><td></td><td>' + cfFmtN(u.dolarFondo ? -u.dolarFondo : 0) + '<br><button type="button" class="cf-real-btn" onclick="dnAbre(\'fondousd\', \'' + p.id + '\')">Cambiar</button></td></tr>';
     if (u.cambioReal) fin += row(u.cambioReal > 0 ? 'Ganancia por tipo de cambio' : 'Pérdida por tipo de cambio', 0, u.cambioReal, 'de los dólares de la venta');
-    fin += '<tr class="total"><td>Utilidad neta del proyecto</td><td>' + cfFmtN(estUtilidad) + '</td><td>' + cfFmtN(u.utilidadNeta) + '</td></tr>';
-    fin += '<tr><td>Rentabilidad neta</td><td>' + (precioVenta ? (estUtilidad / precioVenta * 100).toFixed(1) : '0.0') + '%</td><td>' + (u.rentNeta * 100).toFixed(1) + '%</td></tr>';
+    // Sin vender: se descuenta lo que falta gastar y pagar, para que la utilidad sea la misma que en Inicio, Dinero y Resultados.
+    const hoyU = p.estado !== 'Vendido' && window.lbProyectada ? window.lbProyectada(p) : null, utilReal = hoyU ? hoyU.u : u.utilidadNeta;
+    if (hoyU && hoyU.f > .5) fin += '<tr><td>Falta gastar y pagar<span class="calc-tag">lo que queda del estimado y el impuesto</span></td><td></td><td>' + cfFmtN(-hoyU.f) + '</td></tr>';
+    fin += '<tr class="total"><td>Utilidad neta del proyecto' + (hoyU ? '<span class="calc-tag">si vendes hoy</span>' : '') + '</td><td>' + cfFmtN(estUtilidad) + '</td><td>' + cfFmtN(utilReal) + '</td></tr>';
+    fin += '<tr><td>Rentabilidad neta</td><td>' + (precioVenta ? (estUtilidad / precioVenta * 100).toFixed(1) : '0.0') + '%</td><td>' + ((hoyU ? hoyU.r : u.rentNeta) * 100).toFixed(1) + '%</td></tr>';
     document.getElementById('cfDetalleFinTable').innerHTML = fin;
 
     let gRows = '<tr><th>Fecha</th><th>Socio</th><th>Categoría</th><th>Concepto</th><th class="num">Monto</th><th></th></tr>';
@@ -3798,7 +3804,7 @@
 
     let repRows = '<tr><th>Socio</th><th>%</th><th>Le corresponde</th><th></th></tr>';
     (p.reparto || []).forEach((r, i) => {
-      const montoCorresponde = u.utilidadNeta * r.pct / 100;
+      const montoCorresponde = utilReal * r.pct / 100;
       repRows += '<tr>' +
         '<td style="text-align:left;">' + escapeHtml(cfSocioNombre(r.socio_id)) + '</td>' +
         '<td><input class="cf-pct-input" type="number" step="any" value="' + cfPctDisplayVal(r.pct) + '" onchange="cfCambiarPct(\'' + p.id + '\', ' + i + ', this.value)" /></td>' +
@@ -3823,7 +3829,7 @@
     document.getElementById('cfFichaVinculadaPanel').innerHTML = p.ficha_id
       ? '<h3>Ficha vinculada</h3><p style="font-size:11.5px; color:#5A6B80; line-height:1.5;">Este proyecto está vinculado a la <b>Ficha ' + escapeHtml(cfFichaLabels[p.ficha_id] || '') + '</b> (los montos "Estimado" de arriba son una copia editable — puedes ajustarlos aquí sin que la Ficha te los pise; si la Ficha cambia después, te avisamos abajo).</p>' +
         (fichaDesactualizada
-          ? '<div class="cf-split-warn bad">⚠ La Ficha vinculada tiene valores distintos a los guardados aquí. <button class="btn btn-outline cf-btn-sm" style="margin-left:6px;" onclick="cfTraerValoresDeFicha(\'' + p.id + '\')">Traer los nuevos</button></div>'
+          ? '<div class="cf-split-warn" style="background:#F3F0E6;color:#5A4A1F;">La ficha guarda tu cálculo de antes de comprar y no es igual al estimado de arriba. Los resultados usan el de arriba. <button class="btn btn-outline cf-btn-sm" style="margin-left:6px;" onclick="cfTraerValoresDeFicha(\'' + p.id + '\')">Usar los de la ficha</button></div>'
           : '') +
         '<button class="btn btn-outline cf-btn-sm" onclick="openFichaDesdeProyecto(\'' + p.ficha_id + '\', \'' + p.id + '\')">📄 Abrir ficha</button> <button class="btn btn-outline cf-btn-sm" onclick="cfTraerValoresDeFicha(\'' + p.id + '\')">📥 Traer valores de la Ficha</button> <button class="btn btn-outline cf-btn-sm" onclick="cfQuitarVinculoFicha(\'' + p.id + '\')">Quitar vínculo</button>'
       : '<h3>Sin Ficha vinculada</h3><p style="font-size:11.5px; color:#5A6B80; line-height:1.5;">Puedes vincularlo a una Ficha de Rentabilidad ya guardada.</p>' +
@@ -4593,14 +4599,14 @@
   async function cfCambiarMonto(pid, idx, val) {
     const p = cfProyectos.find(x => x.id === pid);
     if (!p) return;
-    const u = cfUtilidadProyecto(p);
-    if (!u.utilidadNeta) {
+    const hoyU = p.estado !== 'Vendido' && window.lbProyectada ? window.lbProyectada(p) : null, utilidad = hoyU ? hoyU.u : cfUtilidadProyecto(p).utilidadNeta;
+    if (!utilidad) {
       showToast('No se puede calcular el % porque la utilidad neta del proyecto es 0.');
       cfRenderDetalle();
       return;
     }
     const monto = Number(val) || 0;
-    const pct = (monto / u.utilidadNeta) * 100;
+    const pct = (monto / utilidad) * 100;
     const reparto = (p.reparto || []).map((r, i) => i === idx ? { ...r, pct } : r);
     p.reparto = reparto;
     try { await cfPersistProyecto(pid, { reparto }); } catch (err) { console.error(err); showToast('No se pudo guardar.'); }
@@ -4878,7 +4884,8 @@
   async function cfTraerValoresDeFicha(pid) {
     const p = cfProyectos.find(x => x.id === pid);
     if (!p || !p.ficha_id) return;
-    if (!confirm('¿Reemplazar los valores "Estimado" de este proyecto (Monto de compra, Gastos de compra, Gastos post, Precio de venta, % Agente, % Impuesto) con los calculados en su Ficha de Rentabilidad vinculada? Esta acción sobreescribe lo que haya ahora.')) return;
+    if (cfEnUsd(p) && (p.prestamos || []).some(x => Number(x.usd_tc) > 0)) { showToast('Primero haz que el préstamo vuelva en soles.'); return; }
+    if (!confirm((cfEnUsd(p) ? 'El precio está en dólares (US$ ' + cfFmtN(cfEnUsd(p)) + ') y volverá a soles. ' : '') + '¿Reemplazar los valores "Estimado" de este proyecto (Monto de compra, Gastos de compra, Gastos post, Precio de venta, % Agente, % Impuesto) con los calculados en su Ficha de Rentabilidad vinculada? Esta acción sobreescribe lo que haya ahora.')) return;
     let ficha;
     try { ficha = await db.getFicha(p.ficha_id); } catch (err) { console.error(err); showToast('No se pudo cargar la ficha.'); return; }
     if (!ficha) { showToast('No se encontró la ficha vinculada.'); return; }
@@ -4887,7 +4894,7 @@
     try {
       // Traer a propósito = el proyecto vuelve a seguir a la ficha (se quita
       // la marca de "editado a mano").
-      await cfPersistProyecto(pid, { ...valores, estimado_editado_a_mano: false });
+      await cfPersistProyecto(pid, { ...valores, venta_usd: null, estimado_editado_a_mano: false });
       if (cfCurrentProyectoId === pid) cfRenderDetalle();
       cfRenderProyectos();
       showToast('Valores traídos desde la Ficha ✓');
@@ -4971,19 +4978,21 @@
 
   /* ---- SOCIOS & INVERSIONISTAS ---- */
   function cfRenderSocios() {
-    let rows = '<tr><th>Nombre</th>' + (db.dinero ? '<th>Al registrar</th>' : '') + '<th>Tipo</th><th>Proyectos con reparto</th><th class="num">Utilidad acumulada</th></tr>';
+    let rows = '<tr><th>Nombre</th>' + (db.dinero ? '<th>Al registrar</th>' : '') + '<th>Tipo</th><th>Proyectos con reparto</th><th class="num">Ya ganó</th></tr>';
     cfSocios.forEach(s => {
       const proys = cfProyectos.filter(p => (p.reparto || []).some(r => r.socio_id === s.id));
-      const acumulado = proys.reduce((sum, p) => {
-        const r = (p.reparto || []).find(x => x.socio_id === s.id);
-        return sum + cfUtilidadProyecto(p).utilidadNeta * (r ? r.pct : 0) / 100;
-      }, 0);
+      let acumulado = 0, siVende = 0; // las mismas cuentas de Resultados (vendidos) y de Dinero (por vender)
+      proys.forEach(p => {
+        const q = (p.reparto.find(x => x.socio_id === s.id).pct || 0) / 100;
+        if (p.estado === 'Vendido') { acumulado += cfUtilidadProyecto(p).utilidadNeta * q; return; }
+        const h = window.lbProyectada ? window.lbProyectada(p) : null; if (h) siVende += Math.max(0, h.u) * q;
+      });
       rows += '<tr><td><span class="cf-avatar">' + escapeHtml(s.nombre.slice(0, 2).toUpperCase()) + '</span>' +
         '<span class="cf-name-cell"><span id="cf-socio-name-' + s.id + '">' + escapeHtml(s.nombre) + '</span>' +
         '<button class="cf-edit-btn" onclick="cfEditarNombreSocio(\'' + s.id + '\')" title="Renombrar">✎</button></span></td>' +
         (db.dinero ? '<td>' + (cfSocioActivo(s) ? 'Activo ' : '<b>Inactivo</b> ') + '<button class="btn btn-outline cf-btn-sm" onclick="dnAbre(\'socio\', \'' + s.id + '\')">' + (cfSocioActivo(s) ? 'Inactivar' : 'Activar') + '</button></td>' : '') +
         '<td><span class="cf-pill ' + (s.tipo === 'Socio' ? 'muted' : 'warn') + '">' + escapeHtml(s.tipo) + '</span></td>' +
-        '<td>' + proys.length + '</td><td class="num">' + cfFmt(acumulado) + '</td></tr>';
+        '<td>' + proys.length + '</td><td class="num">' + cfFmt(acumulado) + (siVende > .5 ? '<span class="rs6">Más ' + cfFmt(siVende) + ' si vendes hoy</span>' : '') + '</td></tr>';
     });
     if (!cfSocios.length) rows += '<tr><td colspan="4" style="color:#97A2B0; font-style:italic;">Sin socios registrados todavía.</td></tr>';
     document.getElementById('cfSociosTable').innerHTML = rows;
@@ -5085,7 +5094,7 @@
     cfProyectos.forEach(p => {
       (p.prestamos || []).forEach(pr => {
         any = true;
-        const saldo = cfSaldoPrestamo(pr);
+        const saldo = Math.abs(cfSaldoPrestamo(pr)) < 1 ? 0 : cfSaldoPrestamo(pr);
         const interes = cfInteresPrestamo(p, pr);
         const finInteres = cfFechaFinInteres(p, pr);
         const esManual = cfInteresEsManual(pr);
@@ -9570,7 +9579,7 @@
 (function () {
   'use strict';
   const T = { cta: 'dinero_cuentas', deu: 'dinero_deudas', pag: 'dinero_pagos', mov: 'dinero_movimientos' };
-  let D = { cta: [], deu: [], pag: [], mov: [], fic: [] }, tab = 'inv', tc = 0, meses = 0, compra = { m: 0, sep: 0, f: '' }, verAnul = false, nMov = 30, falta = false, ac = null, guardando = false, sesion = 0;
+  let D = { cta: [], deu: [], pag: [], mov: [], fic: [] }, tab = 'inv', tc = 0, tcV = 0 /* dólar de prueba de los deslizadores */, meses = 0, compra = { m: 0, sep: 0, f: '' }, verAnul = false, nMov = 30, falta = false, ac = null, guardando = false, sesion = 0;
   const $ = i => document.getElementById(i), esc = v => escapeHtml(v == null ? '' : String(v)).replace(/"/g, '&quot;').replace(/'/g, '&#39;'), num = v => Number(v) || 0, sum = (L, h) => L.reduce((a, x) => a + num(h(x)), 0), r2 = n => Math.round(num(n) * 100) / 100;
   const nf = (n, k) => num(n).toLocaleString('es-PE', { minimumFractionDigits: k, maximumFractionDigits: k });
   const F = (n, m) => (n < -0.004 ? '−' : '') + (m === 'USD' ? 'US$' : 'S/') + '\u00a0' + nf(Math.abs(num(n)), 2), R = (n, m) => (Math.round(num(n)) < 0 ? '−' : '') + (m === 'USD' ? 'US$' : 'S/') + '\u00a0' + nf(Math.abs(Math.round(num(n))), 0);
@@ -9654,7 +9663,7 @@
       '<div class="bk"><h2>Qué pasa cuando vendes cada inmueble</h2><p class="mu">Primero vuelve el capital con sus intereses. El resto se reparte entre los socios. Toca una fila para abrir el inmueble.</p>' + lg + cab('Inmueble') + L.map(l => { const d = D.deu.filter(q => debe(q) > 0 && (q.proyecto_ids || []).includes(l.p.id)).map(q => q.nombre); return fila(l.p.nombre, (a.g ? Math.round(l.x.g / a.g * 100) : 0) + '% de lo invertido' + (buena(l.p.fecha_compra) ? ', ' + dias(l.p.fecha_compra, hoy()) + ' días' : '') + (d.length ? '. Al volver se le paga a ' + esc(d.join(' y ')) : ''), l.x, Math.max(0, l.x.u) * parte(l.p), m5, l.p.id); }).join('') + '<p class="mu" style="margin-top:12px">Lo que ya vendiste está en Resultados.</p></div>' +
       '<div class="bk"><h2>Dinero invertido, mes a mes</h2><p class="mu">Sube cuando compras y baja cuando vendes. Hoy: ' + R(V[V.length - 1]) + '.</p><div class="mm">' + V.map((n, i) => '<i style="height:' + n / vm * 94 + '%" title="' + ms[i] + ': ' + R(n) + '"></i>').join('') + '</div><div class="ml">' + ms.map((k, i) => '<span' + (i > ms.length - 3 ? ' class="u"' : '') + '>' + (k.slice(5) === '01' || (!i && k.slice(5) < '11') ? k.slice(0, 4) : '') + '</span>').join('') + '</div></div>' +
       '<div class="g2 bk"><div class="bx"><h2>¿Quieres comprar otro inmueble?</h2><label for="dnF">Elige una ficha o escribe el costo</label><select id="dnF"><option value="">Escribir el costo</option>' + fic.map(q => '<option value="' + q.id + '"' + (q.id === compra.f ? ' selected' : '') + '>' + esc((q.triang_id || '') + ' ' + (q.direccion || '')) + '</option>').join('') + '</select><label for="dnM">Costo total, con gastos (S/)</label><input id="dnM" inputmode="decimal" value="' + (compra.m ? nf(compra.m, 2) : '') + '" placeholder="0.00"><label for="dnS">Separar para otra cosa (S/)</label><input id="dnS" inputmode="decimal" value="' + (compra.sep ? nf(compra.sep, 2) : '') + '" placeholder="Por ejemplo, para devolver a un inversionista"><div id="dnQ" aria-live="polite"></div></div>' +
-      '<div class="bx"><h2>Tipo de cambio: ¿ganas o pierdes?</h2><label for="dnT">Dólar para volver a comprar: <output id="dnTo"></output></label><input type="range" id="dnT" min="3" max="4.2" step="0.01" value="' + tc + '"><div id="dnX" aria-live="polite"></div></div></div>';
+      '<div class="bx"><h2>Tipo de cambio: ¿ganas o pierdes?</h2><label for="dnT">Dólar para volver a comprar: <output id="dnTo"></output></label><input type="range" id="dnT" min="3" max="4.2" step="0.01" value="' + (tcV || tc) + '"><div id="dnX" aria-live="polite"></div></div></div>';
   }
   function costo(f) { const e = fichaValoresEstimados(f); return e ? e.est_compra + e.est_gastos_compra + e.est_gastos_post : 0; }
   // partes que se recalculan mientras se escribe, sin redibujar la pantalla
@@ -9664,9 +9673,9 @@
       $('dnQ').innerHTML = !(compra.m > 0) ? '<p class="mu" style="margin-top:14px">Escribe cuánto cuesta para ver si te alcanza.</p>' : '<p style="margin-top:14px">' + (fa > 0 ? 'Te faltarían' : 'Te alcanza y te quedarían') + '</p><span class="gr ' + (fa > 0 ? 'bad' : 'ok') + '">' + R(Math.abs(fa)) + '</span><p class="mu">Tienes ' + R(d) + ' disponibles.</p>' + (fa > 0 ? (mj ? rw('Vender ' + esc(mj.n), 'Vuelven ' + R(mj.m) + ': capital más intereses', ok ? '<span class="ok">Alcanza</span>' : '<span class="bad">Falta ' + R(fa - mj.m) + '</span>') : '') + rw('Pedir prestado al 8%', 'Interés de 6 meses: ' + R(fa * .04), R(fa * .08 / 12) + ' al mes') : '');
     }
     if ($('dnX')) {
+      const tc = tcV || tcBase();
       $('dnTo').textContent = 'S/ ' + tc.toFixed(2); const U = D.deu.filter(d => d.moneda === 'USD' && debe(d) > 0), C = U.filter(d => num(d.tc_ingreso) > 0), g = d => debe(d) * (num(d.tc_ingreso) / tc - 1), G = sum(C, g), du = sum(U, debe);
       $('dnX').innerHTML = (C.length ? '<p>' + (G < 0 ? 'Pierdes' : 'Ganas') + ' por tipo de cambio</p><span class="gr ' + (G < 0 ? 'bad' : 'ok') + '">' + R(Math.abs(G), 'USD') + '</span>' : '') + (C.length < U.length ? '<p class="mu">Completa a cuánto cambiaste cada préstamo para ver el total.</p>' : '') + U.map(d => rw(esc(d.nombre) + ', ' + R(debe(d), 'USD'), num(d.tc_ingreso) ? 'Cambiaste a S/ ' + num(d.tc_ingreso).toFixed(3) : 'Falta saber a cuánto cambiaste', num(d.tc_ingreso) ? '<span class="' + (g(d) < 0 ? 'bad' : 'ok') + '">' + (g(d) < 0 ? '−' : '+') + R(Math.abs(g(d)), 'USD') + '</span>' : '', bt('deuda', d.id, num(d.tc_ingreso) ? 'Editar' : 'Completar'))).join('') + (du ? '<p class="mu" style="margin-top:12px">Debes ' + R(du, 'USD') + '. Por cada S/ 0.10 que suba el dólar, devolverlos te cuesta ' + R(Math.max(0, du - caja('USD')) * .1) + ' más.</p>' : '');
-      if (tab === 'inv') { const k = document.querySelectorAll('#view-dinero .ks > div'); if (k.length === 4) { k[0].querySelector('small').textContent = act().length + ' inmuebles. Unos ' + R(sum(act(), p => sum(p.gastos || [], g => g.monto)) / tc, 'USD'); k[3].querySelector('b').textContent = R(Math.abs(libre())); k[3].querySelector('span').textContent = libre() < 0 ? 'Te falta para tus pagos' : 'Puedes invertir hoy'; } }
     }
   }
   function vCta() {
@@ -9688,10 +9697,10 @@
     return avisos() + '<h2>Lo que le toca a cada socio</h2><p class="mu">Falta pagarles ' + R(t) + ' en total. Lo de por vender es si se vende hoy.</p><div class="so3 h"><span>Socio</span><b>Falta pagarle</b><b>Si vendes hoy</b></div>' + L.map(x => '<div class="so3"><span><strong>' + esc(x.s.nombre) + '</strong><small>' + [...x.v.map(q => 'Utilidad de ' + esc(q[0].nombre) + ': ' + F(q[1])), ...x.d.map(q => 'Devolverle gastos de ' + esc(q.p.nombre) + ': ' + F(q.m)), x.n ? 'Participa en ' + x.n + (x.n > 1 ? ' inmuebles' : ' inmueble') + ' por vender' : '', x.g > .5 ? 'Puso ' + R(x.g) + ' en los que están por vender' : ''].filter(Boolean).join('<br>') + '</small></span><b class="' + (x.f > .004 ? 'bad' : '') + '"><em>Falta pagarle</em>' + (x.f > .004 ? R(x.f) : 'Nada') + '</b><b><em>Si vendes hoy</em>' + (x.n ? R(x.b) : 'No participa') + '</b></div>').join('') + '<p class="mu" style="margin-top:14px">Lo que ya ganó cada uno está en Resultados.</p>';
   }
   function vVen() {
-    cfTCVista = tc; try { return vVen1(); } finally { cfTCVista = 0; }
+    cfTCVista = tcV || tc; try { return vVen1(); } finally { cfTCVista = 0; }
   }
   function vVen1() {
-    const f = masMeses(hoy(), meses), us = (n, m) => m === 'USD' ? n : n / tc, A = [['Lo que tienes en cuentas', caja('USD') + caja('PEN') / tc], ...porCobrar().map(x => ['Cobro de ' + x.p.nombre, x.m / tc]), ...act().map(p => [p.nombre, proyecta(p, f).vuelve / tc])], cu = D.pag.filter(p => p.activo && p.mensual), B = [...D.deu.filter(d => debe(d) > 0).map(d => [d.nombre + (num(d.tasa) ? ', con interés' : ''), us(debe(d) + intDeuda(d, f), d.moneda)]), ...(meses ? cu : []).map(p => [p.titulo + ', ' + meses + (meses === 1 ? ' mes' : ' meses'), us(num(p.monto) * meses, p.moneda)]), ...porPagar().filter(x => !x.p.mensual && !x.p.cuenta_destino).map(x => [x.p.titulo, us(num(x.p.monto), x.p.moneda)]), ...(reemb() ? [['Reembolsos a socios', us(reemb())]] : [])], z = sum(A, x => x[1]) - sum(B, x => x[1]);
+    const tc = tcV || tcBase(), f = masMeses(hoy(), meses), us = (n, m) => m === 'USD' ? n : n / tc, A = [['Lo que tienes en cuentas', caja('USD') + caja('PEN') / tc], ...porCobrar().map(x => ['Cobro de ' + x.p.nombre, x.m / tc]), ...act().map(p => [p.nombre, proyecta(p, f).vuelve / tc])], cu = D.pag.filter(p => p.activo && p.mensual), B = [...D.deu.filter(d => debe(d) > 0).map(d => [d.nombre + (num(d.tasa) ? ', con interés' : ''), us(debe(d) + intDeuda(d, f), d.moneda)]), ...(meses ? cu : []).map(p => [p.titulo + ', ' + meses + (meses === 1 ? ' mes' : ' meses'), us(num(p.monto) * meses, p.moneda)]), ...porPagar().filter(x => !x.p.mensual && !x.p.cuenta_destino).map(x => [x.p.titulo, us(num(x.p.monto), x.p.moneda)]), ...(reemb() ? [['Reembolsos a socios', us(reemb())]] : [])], z = sum(A, x => x[1]) - sum(B, x => x[1]);
     return '<div class="g2"><div class="bx"><h2>Si vendes todos los inmuebles</h2><p>' + (z < 0 ? 'Para devolver todo te faltarían' : 'Después de devolver todo te quedarían') + '</p><span class="gr ' + (z < 0 ? 'bad' : 'ok') + '">' + R(Math.abs(z), 'USD') + '</span><p class="mu">Cuenta el capital y los intereses que vuelven. No cuenta tu parte de la utilidad, porque la retiras.</p></div><div class="bx"><label for="dnMe" style="margin-top:0">¿En cuánto tiempo? ' + (meses ? meses + (meses === 1 ? ' mes' : ' meses') : 'Hoy') + '</label><input type="range" id="dnMe" min="0" max="18" value="' + meses + '"><label for="dnT2">Dólar: S/ ' + tc.toFixed(2) + '</label><input type="range" id="dnT2" min="3" max="4.2" step="0.01" value="' + tc + '"></div></div><div class="g2 bk"><div><h2>Lo que tendrías</h2>' + A.map(x => rw(esc(x[0]), '', R(x[1], 'USD'))).join('') + rw('Total', '', R(sum(A, x => x[1]), 'USD'), '', 't') + '</div><div><h2>Lo que tendrías que devolver</h2>' + B.map(x => rw(esc(x[0]), '', R(x[1], 'USD'))).join('') + rw('Total', '', R(sum(B, x => x[1]), 'USD'), '', 't') + '</div></div>';
   }
 
@@ -9700,7 +9709,10 @@
   const grilla = document.querySelector('#view-dashboard .module-grid'), titG = grilla.previousElementSibling, VD = $('view-dashboard');
   // La lista de fichas pasa a su propia pantalla (botón Fichas del menú); los elementos son los mismos de siempre.
   const FB = document.createElement('div'); FB.id = 'fichasBox'; { let e = grilla.nextElementSibling; grilla.after(FB); while (e) { const z = e.nextElementSibling; FB.appendChild(e); e = z; } FB.querySelector('.section-title').textContent = 'Fichas'; $('searchBox').placeholder = 'Buscar por dirección, distrito o código'; }
-  const oFic = window.renderFichaListFromCache; window.renderFichaListFromCache = function () { const z = oFic.apply(this, arguments); try { $('fichaList').querySelectorAll('.ficha-row').forEach(w => { const f = fichaCache.find(x => x.id === w.dataset.fid), u = w.querySelector('.utilidad'); if (!f || !u) return; const n = fichaUtilidadNeta(f), v = parseNum(f.precio_venta); u.classList.toggle('neg', n !== null && n < 0); const m = document.createElement('small'); m.textContent = n === null ? 'Sin precio de venta' : v ? (n / v * 100).toFixed(1) + '% de la venta' : ''; u.appendChild(m); }); } catch (e) { console.error(e); } return z; };
+  const oFic = window.renderFichaListFromCache; window.renderFichaListFromCache = function () { const z = oFic.apply(this, arguments); try { $('fichaList').querySelectorAll('.ficha-row').forEach(w => { const f = fichaCache.find(x => x.id === w.dataset.fid), u = w.querySelector('.utilidad'); if (!f || !u) return; const pj = cfProyectos.find(x => x.ficha_id === f.id), hp = pj && (pj.estado === 'Vendido' ? { u: cfUtilidadProyecto(pj).utilidadNeta } : window.lbProyectada(pj)); if (hp) { u.textContent = F(hp.u); u.classList.toggle('neg', hp.u < 0); const m = document.createElement('small'); m.textContent = pj.estado === 'Vendido' ? 'Vendido: utilidad real' : 'Comprado: si vendes hoy'; u.appendChild(m); return; } const n = fichaUtilidadNeta(f), v = parseNum(f.precio_venta); u.classList.toggle('neg', n !== null && n < 0); const m = document.createElement('small'); m.textContent = n === null ? 'Sin precio de venta' : v ? (n / v * 100).toFixed(1) + '% de la venta' : ''; u.appendChild(m); }); } catch (e) { console.error(e); } return z; };
+  // Ficha de un inmueble ya comprado: es el cálculo original; lo actual está en Inmuebles.
+  const oAbF = window.openFichaCore; window.openFichaCore = async function (id) { const d = $('fichaComprada'); d.style.display = 'none'; const z = await oAbF.apply(this, arguments); try { const p = cfProyectos.find(x => x.ficha_id === id), h = p && (p.estado === 'Vendido' ? { u: cfUtilidadProyecto(p).utilidadNeta } : window.lbProyectada(p)); if (h) { d.innerHTML = '<strong>Esta ficha es tu cálculo de antes de comprar.</strong> ' + (p.estado === 'Vendido' ? 'Se vendió a ' + F(cfPrecioVentaReal(p)) + ' y la utilidad fue ' + F(h.u) + '.' : 'Hoy el precio estimado es ' + F(cfPrecioVentaReal(p)) + ' y la utilidad, si vendes hoy, ' + F(h.u) + '.') + '<br><button type="button">Ver ' + esc(p.nombre) + ' en Inmuebles</button>'; d.querySelector('button').onclick = () => { resAbrirDetalle(p.id); window.scrollTo(0, 0); }; d.style.display = 'block'; } } catch (e) { console.error(e); } return z; };
+  const oNuF = window.newFicha; if (oNuF) window.newFicha = function () { $('fichaComprada').style.display = 'none'; return oNuF.apply(this, arguments); };
   function inicio() {
     const ok = currentUser && currentUser.role === 'socio' && !!db.dinero; INI.style.display = ok ? 'block' : 'none'; VD.classList.toggle('ci', !!ok); if (!ok) { grilla.style.display = titG.style.display = ''; return; } grilla.style.display = titG.style.display = 'none';
     if (D.cta.length) pintaInicio(); else INI.innerHTML = '<p class="mu">Cargando…</p>';
@@ -9748,7 +9760,7 @@
     const v = $('cfview-proyectos'), tb = v.querySelector('.cf-toolbar'), se = document.createElement('select'); se.id = 'inmF'; se.setAttribute('aria-label', 'Mostrar'); se.innerHTML = '<option value="">Todos</option><option value="c">En curso</option><option value="v">Vendidos</option>'; tb.insertBefore(se, tb.lastElementChild); tb.lastElementChild.textContent = '+ Nuevo inmueble'; $('cfBuscarProyecto').placeholder = 'Buscar un inmueble'; se.addEventListener('change', () => { filtro = se.value; pintaLista(); });
     LI.id = 'inmL'; LI.className = 'dn'; tb.after(LI); CL.id = 'inmCl'; CL.hidden = true; LI.after(CL); [...v.children].filter(e => e !== tb && e !== LI && e !== CL).forEach(e => CL.appendChild(e));
     const d = $('cfview-detalle'), g = d.querySelector('.cf-grid2'), bi = $('cfGastosTable').closest('.cf-panel'), fin = document.createElement('div'); d.querySelector('.cf-backlink').textContent = '← Volver a Inmuebles'; g.after(bi); bi.after($('cfResumenSociosPanel')); fin.id = 'inmFin'; $('cfResumenSociosPanel').after(fin); }
-  window.lbProyectada = p => { const pv = cfPrecioVentaReal(p); if (!pv || !(p.gastos || []).length) return null; const x = proyecta(p, hoy()); return { u: x.u, r: x.u / pv, t: porPagarAun(x) }; };
+  window.lbProyectada = p => { const pv = cfPrecioVentaReal(p); if (!pv || !(p.gastos || []).length) return null; const x = proyecta(p, hoy()); return { u: x.u, r: x.u / pv, t: porPagarAun(x), f: x.falta }; };
   function pintaLista() {
     const q = ($('cfBuscarProyecto').value || '').toLowerCase().trim(), f = hoy(), B = cfProyectos.filter(p => (p.nombre + ' ' + cfTitularNombre(p.titular_id) + ' ' + (cfFichaLabels[p.ficha_id] || '')).toLowerCase().includes(q));
     const fl = p => { const z = p.estado === 'Vendido', x = z ? vendido(p) : proyecta(p, f), et = num(p.est_compra) + num(p.est_gastos_compra) + num(p.est_gastos_post), sin = !z && (!cfPrecioVentaReal(p) || !(p.gastos || []).length); return '<button type="button" class="fila" data-p="' + p.id + '"><span><b>' + esc(p.nombre) + '</b><small><span class="et ' + (z ? 'v' : p.estado === 'En venta' ? 'e' : '') + '">' + esc(p.estado) + '</span>' + (p.titular_id ? 'A nombre de ' + esc(cfTitularNombre(p.titular_id)) : 'Titular por completar') + '</small><small>' + (buena(p.fecha_compra) ? 'Compra ' + fe(p.fecha_compra) : 'Sin fecha de compra') + (z ? ', venta ' + (buena(p.fecha_venta) ? fe(p.fecha_venta) : '<span class="bad">por corregir</span>') : '') + (cfSumReparto(p) !== 100 ? '. <span class="bad">Reparto incompleto</span>' : '') + '</small></span><span>' + (z ? '<small>Vendido a ' + R(cfPrecioVentaReal(p)) + '</small><small>Gastado ' + R(x.g) + '</small>' : '<span class="pr"><i style="width:' + (et ? Math.min(100, x.g / et * 100) : 0) + '%"></i></span><small>Gastado ' + R(x.g) + (et ? ' de ' + R(et) : '') + (et && x.g > et + .5 ? '. <span class="bad">Pasó el estimado</span>' : '') + '</small>') + '</span><span class="am"><b class="' + (sin ? '' : x.u < 0 ? 'bad' : 'ok') + '">' + (sin ? 'Por completar' : R(x.u)) + '</b><small>' + (z ? 'utilidad' : sin ? 'utilidad' : 'si vendes hoy') + '</small>' + (!z && !sin && porPagarAun(x) ? '<small class="yd">' + porPagarAun(x) + '</small>' : '') + '</span></button>'; };
@@ -9792,7 +9804,7 @@
   const ventaDe = () => { const c = cuenta(val('c')), e = cuenta(val('e')); return $('dn_v') && c && e && c.moneda === 'USD' && e.moneda === 'PEN' && val('v') ? porCambiar().find(q => q.p.id === val('v')) : null; };
   const faltaFijar = g => !!g && /^venta:socio/.test(g.clave || '') && porCambiar().some(x => x.p.id === g.proyecto_id);
   const ins = (t, r) => db.dinero.insert(T[t], r), upd = (t, i, r) => db.dinero.update(T[t], i, r);
-  const socPag = p => p.estado === 'Vendido' && sociosPagados(p), conUsd = p => ({ ...p, prestamos: (p.prestamos || []).map((l, k) => { const z = dec('z' + k), { usd_tc, ...o } = l; return z > 0 ? { ...o, usd_tc: z } : o; }) });
+  const socPag = p => p.estado === 'Vendido' && sociosPagados(p), conUsd = p => ({ ...p, prestamos: (p.prestamos || []).map((l, k) => { const z = val('s' + k) === 'usd' ? dec('z' + k) : 0, { usd_tc, ...o } = l; return z > 0 ? { ...o, usd_tc: z } : o; }) });
   window.lbSocPend = p => D.pag.some(g => g.activo && g.proyecto_id === p.id && /^venta:socio/.test(g.clave || '') && !pagadas(g));
   // cada formulario: título, campos(), revisa() → {e: error, s: [[cuenta, cambio]], x: texto}, guarda()
   const FM = {
@@ -9807,11 +9819,13 @@
         const N = { ...p, ...o, ...($('dn_u') ? { venta_usd: mto('u') } : {}), real_agente: o.real_agente || 0, estado: 'Vendido', fecha_venta: f }, x = vendido(N), df = o.real_precio_venta - cfEstVenta(p); return { e: '', s: c ? [[c, k]] : [], x: ($('dn_u') ? kvu('Dólar de la venta', (o.real_precio_venta / mto('u')).toFixed(3)) : '') + (Math.abs(df) > .5 ? kvu('Contra tu estimado', '<span class="' + (df < 0 ? 'bad' : 'ok') + '">' + R(Math.abs(df)) + (df < 0 ? ' menos' : ' más') + '</span>') : '') + kvu('Vuelve: capital más intereses', F(x.vuelve)) + kvu('Utilidad para los socios', '<span class="' + (x.u < 0 ? 'bad' : 'ok') + '">' + F(x.u) + '</span>') + '<strong style="display:block;margin-top:12px">Queda por pagar</strong>' + pagosVenta(N).filter(q => q.monto > 0).map(q => kvu(esc(q.titulo.replace(' por ' + p.nombre, '').replace(' de ' + p.nombre, '')), F(q.monto))).join('') }; },
       g: async i => { const p = proy(i), o = real3(), us = $('dn_u') ? { venta_usd: mto('u') } : {}; o.real_agente = o.real_agente || 0; const N = { ...p, ...o, ...us, estado: 'Vendido', fecha_venta: val('f') }, c = val('e'); if (us.venta_usd) await db.saveProyectoFinanciero({ id: i, ...us, est_precio_venta: cfEstVenta(p) }); return db.dinero.rpc('dinero_vender', { p_proyecto: i, p_fecha: val('f'), p_precio: o.real_precio_venta, p_agente: o.real_agente, p_impuesto: o.real_impuesto, p_cuenta: c || null, p_cobrado: c ? mto('k') : null, p_pagos: pagosVenta(N).filter(q => q.monto > 0) }); } },
     ventausd: { t: 'Precio de venta en dólares', h: i => { const p = proy(i), z = p.estado === 'Vendido'; return '<p style="margin-top:12px">' + esc(p.nombre) + '</p>' + tx('m', '¿En cuántos dólares? (US$)', cfEnUsd(p) ? nf(cfEnUsd(p), 2) : '', 1) + '<p class="mu" style="margin-top:8px">' + (z ? 'El precio de ' + F(cfPrecioVentaReal(p)) + ' no cambia. Sirve para saber a cuánto salió el dólar.' : 'El estimado en soles sigue al dólar del día, hoy ' + nf(cfTCHoy(), 3) + '. Déjalo vacío para fijarlo en soles.') + (!z && cfHayNum(p.real_precio_venta) ? ' El precio real de ' + F(p.real_precio_venta) + ' se quita, porque todavía no se vende.' : '') + '</p>'; },
-      r: i => { const p = proy(i), z = p.estado === 'Vendido', m = mto('m'), vac = val('m') === '', t = m > 0 && z ? cfPrecioVentaReal(p) / m : 3; return { e: socPag(p) ? 'La utilidad ya se pagó a los socios.' : vac && (p.prestamos || []).some(x => num(x.usd_tc) > 0) ? 'Primero quita los dólares del préstamo.' : !vac && !(m > 0) ? 'Escribe el monto, por ejemplo 211,000.' : t < 2 || t > 6 ? 'El dólar sale ' + t.toFixed(3) + '. Revisa el monto.' : '', x: m > 0 ? (z ? kvu('Dólar de la venta', t.toFixed(3)) : (() => { const N = { ...p, venta_usd: m, real_precio_venta: null }; return kvu('En soles, hoy', F(cfEstVenta(N))) + kvu('Utilidad si vendes hoy', F(proyecta(N, hoy()).u)); })()) : '' }; },
+      r: i => { const p = proy(i), z = p.estado === 'Vendido', m = mto('m'), vac = val('m') === '', t = m > 0 && z ? cfPrecioVentaReal(p) / m : 3; return { e: socPag(p) ? 'La utilidad ya se pagó a los socios.' : vac && (p.prestamos || []).some(x => num(x.usd_tc) > 0) ? 'Primero haz que el préstamo vuelva en soles.' : !vac && !(m > 0) ? 'Escribe el monto, por ejemplo 211,000.' : t < 2 || t > 6 ? 'El dólar sale ' + t.toFixed(3) + '. Revisa el monto.' : '', x: m > 0 ? (z ? kvu('Dólar de la venta', t.toFixed(3)) : (() => { const N = { ...p, venta_usd: m, real_precio_venta: null }; return kvu('En soles, hoy', F(cfEstVenta(N))) + kvu('Utilidad si vendes hoy', F(proyecta(N, hoy()).u)); })()) : '' }; },
       g: i => { const p = proy(i), z = p.estado === 'Vendido', m = val('m') === '' ? null : mto('m'); return db.saveProyectoFinanciero({ id: i, venta_usd: m, ...(z ? {} : { est_precio_venta: m ? cfEstVenta({ ...p, venta_usd: m }) : cfEstVenta(p), real_precio_venta: null, estimado_editado_a_mano: true }) }); } },
-    fondousd: { t: 'Préstamo en dólares', h: i => { const p = proy(i), b = socPag(p); return '<p style="margin-top:12px">Quien prestó recupera <strong>los mismos dólares</strong> que puso, más su interés. Si el dólar subió, la diferencia sale de la utilidad de los socios; si bajó, la aumenta.</p>' + (b ? '<p class="bad" style="margin-top:12px">La utilidad de este inmueble ya se pagó a los socios, así que no se puede cambiar.</p>' : (p.prestamos || []).map((l, k) => tx('z' + k, esc(l.prestamistas || 'Préstamo') + ', ' + F(l.monto) + ': ¿a cuánto cambió los dólares?', l.usd_tc || '', 1, 'Por ejemplo, 3.41')).join('') + '<p class="mu" style="margin-top:8px">Déjalo vacío si ese préstamo vuelve en soles.</p><label class="chk"><input type="checkbox" id="dn_a"> Los socios de este inmueble están de acuerdo</label>'); },
-      r: i => { const p = proy(i); if (socPag(p)) return { e: 'La utilidad ya se pagó a los socios.' }; const N = conUsd(p), Z = (p.prestamos || []).map((l, k) => dec('z' + k)), mal = Z.some(z => isNaN(z) || (z && (z < 2.5 || z > 5))); if (mal) return { e: 'Revisa el tipo de cambio, por ejemplo 3.41.' }; const q = x => x.estado === 'Vendido' ? vendido(x) : proyecta(x, hoy()), a = q(p), b = q(N), ig = Math.abs(a.u - b.u) < .005, sg = (v, w) => F(v) + ' → ' + F(w);
-        return { e: N.prestamos.every((l, k) => num(l.usd_tc) === num(p.prestamos[k].usd_tc)) ? 'No cambiaste nada.' : !ig && !$('dn_a').checked ? 'Marca que los socios están de acuerdo.' : '', x: kvu('Dólar de la venta', cfTCVenta(N).toFixed(3)) + N.prestamos.filter(l => l.usd_tc).map(l => kvu(esc(l.prestamistas) + ' puso', F(cfCapitalVivo(l) / l.usd_tc, 'USD'))).join('') + kvu('Vuelve: capital más intereses', sg(a.vuelve, b.vuelve)) + (p.reparto || []).map(s => kvu(esc(cfSocioNombre(s.socio_id)), sg(Math.max(0, a.u) * num(s.pct) / 100, Math.max(0, b.u) * num(s.pct) / 100))).join('') }; },
+    fondousd: { t: '¿Cómo se devuelve el préstamo?', h: i => { const p = proy(i); if (socPag(p)) return '<p class="bad" style="margin-top:12px">La utilidad de este inmueble ya se pagó a los socios, así que no se puede cambiar.</p>'; return '<p style="margin-top:12px">' + esc(p.nombre) + '. Compraste en soles, pero lo ' + (p.estado === 'Vendido' ? 'vendiste' : 'vendes') + ' en dólares.</p>' + (p.prestamos || []).map((l, k) => se('s' + k, 'Al vender, ' + esc(l.prestamistas || 'quien prestó') + ' recupera', [['pen', 'Los mismos soles: ' + F(cfCapitalVivo(l))], ['usd', 'Los mismos dólares que puso']], num(l.usd_tc) ? 'usd' : 'pen') + '<div id="dnS' + k + '" hidden>' + tx('z' + k, '¿A cuánto estaba el dólar cuando compraste?', l.usd_tc || '', 1, 'Por ejemplo, 3.41') + '</div>').join('') + '<label class="chk" id="dnAc" hidden><input type="checkbox" id="dn_a"> Los socios están de acuerdo con este cambio</label>'; },
+      r: i => { const p = proy(i); if (socPag(p)) return { e: 'La utilidad ya se pagó a los socios.' }; const P = p.prestamos || [], us = P.map((l, k) => val('s' + k) === 'usd'); P.forEach((l, k) => { $('dnS' + k).hidden = !us[k]; }); const Z = P.map((l, k) => us[k] ? dec('z' + k) : 0), mal = Z.some((z, k) => us[k] && !(z >= 2.5 && z <= 5)), igual = !mal && P.every((l, k) => num(l.usd_tc) === Z[k]); $('dnAc').hidden = mal || igual;
+        const t = cfTCVenta(p); if (mal) return { e: 'Escribe a cuánto estaba el dólar, por ejemplo 3.41.', x: 'Escribe a cuánto estaba el dólar para ver cómo cambia.' };
+        const N = conUsd(p), q = x => x.estado === 'Vendido' ? vendido(x) : proyecta(x, hoy()), a = q(p), b = q(N), d = r2(b.i - a.i), cam = (v, w) => F(w) + (Math.abs(w - v) < .005 ? '' : '<br><small class="mu">' + (w < v ? 'baja ' : 'sube ') + F(Math.abs(w - v)) + '</small>');
+        return { e: igual ? 'No cambiaste nada.' : !$('dn_a').checked ? 'Marca que los socios están de acuerdo.' : '', x: P.map((l, k) => { const c = cfCapitalVivo(l), u = us[k] ? c / Z[k] : 0; return us[k] ? kvu('Puso', F(u, 'USD')) + kvu('Recupera los mismos dólares', F(u * t) + '<br><small class="mu">con el dólar a ' + t.toFixed(3) + '</small>') : kvu('Recupera', F(c) + '<br><small class="mu">son ' + F(c / t, 'USD') + ' con el dólar a ' + t.toFixed(3) + '</small>'); }).join('') + (p.reparto || []).map(s => kvu('Utilidad de ' + esc(cfSocioNombre(s.socio_id)), cam(Math.max(0, a.u) * num(s.pct) / 100, Math.max(0, b.u) * num(s.pct) / 100))).join('') + (igual && !us.some(Boolean) ? '<p class="mu" style="margin-top:10px">Así está hoy: si el dólar sube, la ganancia es de los socios.</p>' : us.some(Boolean) ? '<p class="mu" style="margin-top:10px">Si el dólar sube o baja, la utilidad de los socios cambia, pero quien prestó recupera sus dólares.</p>' : '') }; },
       g: async i => { const p = proy(i), N = conUsd(p), n = k => p[k] == null ? null : num(p[k]); await db.saveProyectoFinanciero({ id: i, prestamos: N.prestamos }); if (p.estado === 'Vendido' && D.pag.some(g => g.activo && g.proyecto_id === i && /^venta:/.test(g.clave || ''))) await db.dinero.rpc('dinero_datos_venta', { p_proyecto: i, p_precio: n('real_precio_venta'), p_agente: n('real_agente'), p_impuesto: n('real_impuesto'), p_pagos: pagosVenta(N) }); } },
     desvender: { t: 'Deshacer la venta', b: 'Deshacer', h: i => { const p = proy(i), a = p.antes_de_vender || {}; return '<p style="margin-top:12px">' + esc(p.nombre) + ' vuelve a <strong>' + esc(a.estado || '') + '</strong>, con los montos que tenía antes de venderlo.</p><p class="mu" style="margin-top:8px">El cobro se anula y se quitan los pagos pendientes de esa venta. Si ya hiciste alguno de esos pagos, primero anúlalo en Cuentas.</p>'; }, r: i => ({ e: '', s: vig().filter(m => m.tipo === 'venta' && m.proyecto_id === i).map(m => [cuenta(m.cuenta_entra), -num(m.monto_entra)]) }), g: i => db.dinero.rpc('dinero_deshacer_venta', { p_proyecto: i }) },
     alDia: { t: 'Poner al día los pagos', b: 'Actualizar', h: i => '<p style="margin-top:12px">La utilidad de ' + esc(proy(i).nombre) + ' cambió después de venderlo. Estos pagos pendientes se actualizan:</p>' + D.pag.filter(g => g.activo && g.proyecto_id === i && cambioPago(g) !== null).map(g => rw(esc(g.titulo), '', F(g.monto) + ' → ' + F(cambioPago(g)))).join(''), r: () => ({ e: '' }), g: i => { const p = proy(i), n = k => p[k] == null ? null : num(p[k]); return db.dinero.rpc('dinero_datos_venta', { p_proyecto: i, p_precio: n('real_precio_venta'), p_agente: n('real_agente'), p_impuesto: n('real_impuesto'), p_pagos: pagosVenta(p) }); } },
@@ -9875,7 +9889,7 @@
   async function carga(vez) {
     const n = ++sesion, marca = () => cfProyectos.map(p => p.id + p.updated_at).join(), antes = marca();
     const [s, ti, pr, t, fi, a, b, c, d] = await Promise.all([db.listSociosFinancieros(), db.listTitulares(), db.listProyectosFinancieros(), db.listTiposCambioFinanciero(), db.listFichas(), db.dinero.list(T.cta, 'sort_order', true), db.dinero.list(T.deu, 'sort_order', true), db.dinero.list(T.pag, 'created_at', true), db.dinero.list(T.mov, 'fecha', false)]);
-    if (n !== sesion) return false; if (antes !== marca() && (vez || 0) < 3) return carga((vez || 0) + 1); const era = !D.cta.length; cfSocios = s; cfTitulares = ti; cfProyectos = pr; cfTiposCambio = t; D = { cta: a, deu: b.filter(x => x.activa), pag: c, fic: fi, mov: d.sort((x, y) => y.fecha.localeCompare(x.fecha) || (y.created_at || '').localeCompare(x.created_at || '')) }; if (!tc) tc = tcBase(); falta = false; if (era && window.lbRes) window.lbRes(); return true;
+    if (n !== sesion) return false; if (antes !== marca() && (vez || 0) < 3) return carga((vez || 0) + 1); const era = !D.cta.length; cfSocios = s; cfTitulares = ti; cfProyectos = pr; cfTiposCambio = t; D = { cta: a, deu: b.filter(x => x.activa), pag: c, fic: fi, mov: d.sort((x, y) => y.fecha.localeCompare(x.fecha) || (y.created_at || '').localeCompare(x.created_at || '')) }; if (tc !== tcBase()) { tc = tcBase(); tcV = 0; } falta = false; if (era && window.lbRes) window.lbRes(); if (fichaCache.length && !fichaDragId) { try { renderFichaListFromCache(); } catch (e) { console.error(e); } } return true;
   }
   // Abre un formulario de Dinero desde otras pantallas (detalle del inmueble, lista de socios).
   /* ---- montos reales escritos en la tabla del detalle ---- */
@@ -9958,8 +9972,8 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) mira(true); }); window.addEventListener('focus', () => mira(true)); window.addEventListener('online', () => mira(true));
 
   const V = $('view-dinero'); V.addEventListener('click', clic);
-  V.addEventListener('input', e => { const i = e.target.id; if (i === 'dnM') { compra.m = parseNum(e.target.value); compra.f = ''; $('dnF').value = ''; vivo(); } if (i === 'dnS') { compra.sep = parseNum(e.target.value); vivo(); } if (i === 'dnT') { tc = Number(e.target.value); vivo(); } });
-  V.addEventListener('change', e => { const i = e.target.id; if (i === 'dnF') { const f = D.fic.find(x => x.id === e.target.value); compra.f = e.target.value; if (f) { compra.m = r2(costo(f)); $('dnM').value = nf(compra.m, 2); } vivo(); } if (i === 'dnMe' || i === 'dnT2') { if (i === 'dnMe') meses = Number(e.target.value); else tc = Number(e.target.value); pinta(); } if (i === 'dnAn') { verAnul = e.target.checked; pinta(); } });
+  V.addEventListener('input', e => { const i = e.target.id; if (i === 'dnM') { compra.m = parseNum(e.target.value); compra.f = ''; $('dnF').value = ''; vivo(); } if (i === 'dnS') { compra.sep = parseNum(e.target.value); vivo(); } if (i === 'dnT') { tcV = Number(e.target.value); vivo(); } });
+  V.addEventListener('change', e => { const i = e.target.id; if (i === 'dnF') { const f = D.fic.find(x => x.id === e.target.value); compra.f = e.target.value; if (f) { compra.m = r2(costo(f)); $('dnM').value = nf(compra.m, 2); } vivo(); } if (i === 'dnMe' || i === 'dnT2') { if (i === 'dnMe') meses = Number(e.target.value); else tcV = Number(e.target.value); pinta(); $(i).focus({ preventScroll: true }); } if (i === 'dnAn') { verAnul = e.target.checked; pinta(); } });
   if (currentUser && $('view-dashboard').style.display === 'block') inicio();
   if (currentUser && currentUser.role === 'socio' && $('moduleCardDinero')) $('moduleCardDinero').style.display = ''; // si la sesión ya estaba lista
   // Al ir a cualquier otra pantalla se oculta Dinero; las funciones originales no cambian.
